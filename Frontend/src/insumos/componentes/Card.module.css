@@ -1,0 +1,62 @@
+.azul {
+  --color-a: #1478e8;
+  --color-b: #071f3b;
+  --glow-color: rgba(20, 120, 232, 0.24);
+  --tinte: rgba(20, 120, 232, 0.11);
+}
+
+.verde {
+  --color-a: #00c99a;
+  --color-b: #062d34;
+  --glow-color: rgba(0, 201, 154, 0.22);
+  --tinte: rgba(0, 201, 154, 0.1);
+}
+
+.naranja {
+  --color-a: #ffae36;
+  --color-b: #30251c;
+  --glow-color: rgba(255, 174, 54, 0.2);
+  --tinte: rgba(255, 174, 54, 0.1);
+}
+
+.rojo {
+  --color-a: #ff526d;
+  --color-b: #301b30;
+  --glow-color: rgba(255, 82, 108, 0.418);
+  --tinte: rgba(255, 82, 109, 0.1);
+}
+
+.card {
+  display: flex;
+  width: 100%;
+  min-height: 180px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--color-a) 34%, #173453);
+  border-radius: 15px;
+  background: linear-gradient(120deg, var(--tinte), rgba(7, 27, 49, 0.95) 75%);
+  box-shadow: 0 0 3px 1px rgba(0, 0, 0, 0.28);
+  transition: box-shadow 300ms ease;
+  cursor: pointer;
+}
+
+.card:hover {
+  box-shadow: 0 0 18px 3px var(--glow-color), 0 0 3px 1px rgba(0, 0, 0, 0.28);
+}
+
+.content {
+  display: flex;
+  width: 100%;
+  min-height: 100%;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  padding: 20px;
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition-duration: 0.01ms; }
+}

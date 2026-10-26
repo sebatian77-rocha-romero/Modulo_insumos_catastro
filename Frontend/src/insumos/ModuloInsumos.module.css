@@ -1,0 +1,155 @@
+.fondo {
+  --fondo: #061a32;
+  --panel: #09213d;
+  --borde: #183a5d;
+  min-height: 100vh;
+  color: #eaf3ff;
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(18, 65, 125, 0.2), transparent 45%),
+    var(--fondo);
+}
+
+.pagina {
+  display: flex;
+  min-height: 100vh;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: 16px;
+  margin-left: 0;
+  padding: 16px 28px 30px;
+}
+
+.topBar {
+  display: flex;
+  min-height: 3px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.botonIcono {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(123, 171, 219, 0.18);
+  border-radius: 8px;
+  color: #dceaff;
+  background: rgba(23, 55, 91, 0.72);
+  cursor: pointer;
+}
+
+.botonIcono:hover { background: rgba(42, 82, 127, 0.8); }
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #dceaff;
+  font-size: 0.82rem;
+}
+
+.avatar {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  color: #e9f4ff;
+  background: #456f9f;
+}
+
+.encabezado {
+  display: flex;
+  min-height: 100px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  box-sizing: border-box;
+  padding: 16px 22px 16px 64px;
+  border: 1px solid rgba(92, 150, 215, 0.22);
+  border-radius: 10px;
+  background: linear-gradient(105deg, #0c3263, #153e79);
+}
+
+.encabezado_sin_icono {
+  display: flex;
+  min-height: 100px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 16px 22px 16px 64px;
+  border: 1px solid rgba(92, 150, 215, 0.22);
+  border-radius: 10px;
+  background: linear-gradient(105deg, #0c3263, #153e79);
+}
+
+.titulo {
+  margin: 0;
+  color: #f1f6ff;
+  font-size: 1.6rem;
+}
+
+.subtitulo {
+  margin: 0;
+  color: #bed2ec;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.descripcion {
+  color: #c1d2e7;
+  font-size: 0.9rem;
+}
+
+.descripcion p { margin: 0; }
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+  padding: 4px 0;
+}
+
+.paneles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+}
+
+.panel {
+  min-height: 290px;
+  padding: 16px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(12, 37, 66, 0.96), rgba(7, 28, 51, 0.96));
+  color: #c1d2e7;
+  font-size: 0.85rem;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.tituloPanel {
+  margin: 0 0 14px;
+  color: #eaf3ff;
+  font-size: 0.95rem;
+}
+
+.panel p { margin: 0; }
+
+@media (max-width: 680px) {
+  .pagina { gap: 12px; padding: 62px 14px 22px; }
+  .topBar { position: absolute; top: 10px; right: 14px; }
+  .encabezado { min-height: 88px; padding: 14px; }
+  .titulo { font-size: 1.3rem; }
+  .subtitulo { font-size: 0.82rem; }
+  .tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .paneles { grid-template-columns: 1fr; gap: 12px; }
+  .panel { min-height: 140px; }
+}

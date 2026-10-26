@@ -1,0 +1,21 @@
+.sectionHeader,
+.sectionContent {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.section_container_h {
+  background: transparent;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(81, 131, 182, 0.2);
+}
+
+.sectionHeader_2 {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  min-width: 0;
+  padding: 0 16px;
+}
