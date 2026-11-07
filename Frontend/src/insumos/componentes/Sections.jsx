@@ -31,3 +31,45 @@ export function SectionHeader_2({ children, className = '' }) {
         </div>
     )
 }
+
+export function Section_list({
+  items = [],
+  render,
+  keyField = 'id',
+  cargando = false,
+  vacio = 'No hay registros',
+  className,
+}) {
+  if (cargando) {
+    return <p className={styles.mensaje}>Cargando...</p>
+  }
+
+  if (items.length === 0) {
+    return <p className={styles.mensaje}>{vacio}</p>
+  }
+
+  return (
+    <div className={`${styles.section_list} ${className || ''}`}>
+      {items.map((item) => (
+        <div key={item[keyField]}>{render(item)}</div>
+      ))}
+    </div>
+  )
+}
+
+
+export function Fondo_tabla({ children }) {
+  return (
+    <div className={styles.fondo_tabla}>
+      {children}
+    </div>
+  )
+}
+
+export function Agrupacion({ children }) {
+    return (
+        <div className={styles.agrupacion}>
+            {children}
+        </div>
+    )
+}

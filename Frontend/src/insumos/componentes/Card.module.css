@@ -60,3 +60,17 @@
 @media (prefers-reduced-motion: reduce) {
   .card { transition-duration: 0.01ms; }
 }
+
+
+.tarjeta {
+  display: flex;
+  width: 100%;
+  min-height: 80px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: solid 1px rgba(81, 131, 182, 0.2);
+  border-radius: 15px;
+  background: rgba(7, 27, 49, 0.95) 75%;
+}

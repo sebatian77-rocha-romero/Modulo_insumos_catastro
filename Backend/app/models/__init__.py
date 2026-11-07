@@ -2,3 +2,16 @@ from app.models.categoria import Categoria
 from app.models.unidad import Unidad
 from app.models.rol import Rol
 from app.models.insumo import Insumo
+from app.models.usuario import Usuario
+from app.models.departamento import Departamento
+from app.models.entrada import Entrada
+from app.models.proveedor import Proveedor
+from app.models.comprobante import Comprobante
+from app.models.detalle_entrada import DetalleEntrada
+from app.models.solicitudes import Solicitud
+from app.models.detalle_solicitud import DetalleSolicitud
+from app.models.inventario_fisico import InventarioFisico
+from app.models.detalle_inventario_fisico import DetalleInventarioFisico
+from app.models.movimientos import Movimiento
+from app.models.bitacora import Bitacora
+from app.models.archivo import Archivo

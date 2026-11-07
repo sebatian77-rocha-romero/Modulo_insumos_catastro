@@ -19,3 +19,41 @@
   min-width: 0;
   padding: 0 16px;
 }
+
+.section_list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: #162945;
+  padding: 16px;
+  height: auto;
+  border-radius: 15px;
+  font-family: 'Roboto', sans-serif;
+}
+
+.fondo_tabla {
+  background: #162945;
+  border-radius: 15px;
+  padding: 20px;
+  min-height: 50px;
+  height: auto;
+  border: 1px solid #14294a;
+  box-sizing: border-box;
+}
+
+.agrupacion {
+  display: flex;
+  flex-direction: row;
+  gap: 15px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 25px;
+  min-width: 100%;
+  box-sizing: border-box;
+}
+
+
+.agrupacion > *:first-child {
+  flex: 1;
+  min-width: 0;
+}

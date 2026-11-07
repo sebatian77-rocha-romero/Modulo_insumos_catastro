@@ -1,0 +1,32 @@
+.acciones {
+   display: flex;
+   justify-content: center;
+   width: max-content;
+   gap: 10px;
+ }
+
+.boton_editar {
+   background-color: #4ed352; /* Verde */
+   color: white;
+   border: none;
+   padding: 8px 16px;
+   text-align: center;
+   text-decoration: none;
+   display: inline-block;
+   font-size: 14px;
+   border-radius: 7px;
+   cursor: pointer;
+ }  
+
+.boton_eliminar {
+   background-color: #f44336;
+   color: white;
+   border: none;
+   padding: 8px 16px;
+   text-align: center;
+   text-decoration: none;
+   display: inline-block;
+   font-size: 14px;
+   border-radius: 7px;
+   cursor: pointer;
+ } 

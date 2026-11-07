@@ -7,9 +7,15 @@ import styles from './Menu.module.css'
 const opciones = [
   { destino: '',         texto: 'Inicio',   icono: 'inicio', end: true },
   { destino: 'insumos',  texto: 'Insumos',  icono: 'insumos' },
+  { destino: 'inventario', texto: 'Inventario', icono: 'inventario' },
   { destino: 'entradas', texto: 'Entradas', icono: 'entradas' },
   { destino: 'salidas',  texto: 'Salidas',  icono: 'salidas' },
+  { destino: 'solicitudes',  texto: 'Solicitudes',  icono: 'solicitudes' },
+  { destino: 'autorizaciones', texto: 'Autorizaciones', icono: 'autorizaciones' },
   { destino: 'reportes', texto: 'Reportes', icono: 'reportes' },
+  { destino: 'catalogo',  texto: 'Catalogo',  icono: 'catalogo' },
+  { destino: 'usuarios',  texto: 'Usuarios',  icono: 'usuarios' },
+  { destino: 'bitacora', texto: 'Bitácora', icono: 'bitacora' },
 ]
 
 export default function MenuLateral() {

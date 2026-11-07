@@ -1,0 +1,57 @@
+.contenedor {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: #9db3d1;
+  padding: 10px 0 0 0;
+}
+
+.paginas {
+  display: flex;
+  gap: 8px;
+}
+
+.boton {
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #0d2347;
+  color: #cfe3ff;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.boton:hover:not(:disabled) {
+  background: #123a73;
+}
+
+.boton:focus-visible {
+  outline: 2px solid #6db3ff;
+  outline-offset: 2px;
+}
+
+.boton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.activo,
+.activo:hover:not(:disabled) {
+  background: #1a67c9;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.puntos {
+  min-width: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

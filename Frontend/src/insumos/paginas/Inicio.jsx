@@ -1,5 +1,5 @@
 import styles from '../ModuloInsumos.module.css'
-import Card from '../componentes/Cards'
+import { Card } from '../componentes/Cards'
 import Icono from '../componentes/Icono'
 import { SectionContainer_h, SectionHeader, SectionContent } from '../componentes/Sections'
 

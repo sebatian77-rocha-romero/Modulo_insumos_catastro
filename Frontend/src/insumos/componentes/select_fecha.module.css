@@ -1,0 +1,56 @@
+.select_fecha {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #2f6198;
+  border-radius: 4px;
+}
+
+.select_fecha:focus {
+  outline: none;
+  border-color: #2f6198;
+  box-shadow: 0 0 5px rgba(47, 97, 152, 0.5);
+}
+
+.select_fecha option {
+  background-color: #162945;
+  color: white;
+}
+
+.select_fecha option:hover {
+  background-color: #2f6198;
+  color: white;
+}
+
+.select_fecha option:checked {
+  background-color: #2f6198;
+  color: white;
+}
+
+.select_fecha option:focus {
+  background-color: #2f6198;
+  color: white;
+}
+
+.label_select_fecha {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: #2f6198;
+}
+
+.label_select_fecha:focus {
+  outline: none;
+  color: #2f6198;
+}
+
+.fec_sel {
+  flex: 0 0 auto;
+  width: 150px;
+  height: 40px;
+  box-sizing: border-box;
+}
+
+.opciones {
+  background-color: #050C1A ;
+  border: none;
+}

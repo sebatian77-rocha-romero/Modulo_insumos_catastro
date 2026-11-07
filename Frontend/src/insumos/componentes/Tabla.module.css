@@ -1,0 +1,105 @@
+.barra_busqueda {
+  border-radius: 10px;
+  width: 100%;
+  min-width: 0;
+  height: 35px;
+  background-color: #050C1A ;
+  display: flex;
+  align-items: center;
+
+}
+
+.input_busqueda {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 10px;
+}
+
+.input_busqueda:focus {
+  border-color: aqua;
+  outline: 2px solid #2276de;
+}
+
+.iconoBuscar {
+  position: absolute;
+  left: 13px;
+  top: 12px;
+  color: #8fa6c6;
+  pointer-events: none;
+}
+
+.tabla {
+  width: 100%;
+  height: 100%;
+  margin-top: 15px;
+  border-collapse: collapse;
+  display: table;
+  border-spacing: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border:  none;
+  border: 1px solid #14294a;
+  box-sizing: border-box;
+}
+
+.table_c {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  display: table;
+  border-spacing: 0;
+}
+
+.table_c th:last-child,
+.table_c td:last-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.cabecera {
+  color: #050C1A ;
+  font-weight: bold;
+  text-align: left;
+  border: 1px solid #ddd;
+
+}
+
+.celda_cabecera {
+  padding: 8px;
+}
+
+.fila_cabecera {
+  background-color: #050C1A ;
+  color: white;
+  font-weight: bold;
+  text-align: left;
+  border: 1px solid #ddd;
+}
+
+
+
+
+.cuerpo {
+  background-color: #050C1A ;
+  border: 1px solid #ddd;
+}
+
+.fila {
+  border-bottom: 1px solid #ddd;
+  border: 1px solid #ddd;
+}
+
+.celda {
+  padding: 8px;
+  border: none;
+}
+
+.mensaje {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #fafafa;
+  margin-top: 20px;
+  animation: fadeIn 0.5s ease-in-out;
+}

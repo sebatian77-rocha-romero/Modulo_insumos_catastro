@@ -1,6 +1,6 @@
 import styles from './Card.module.css'
 
-export default function Card({children, color}) {
+export function Card({children, color}) {
   return (
     <div className={`${styles.card} ${styles[color]}`}>
       <div className={styles.content}>
@@ -9,3 +9,13 @@ export default function Card({children, color}) {
     </div>
   )
 }
+
+export function Tarjeta_lista({ children, rep }) {
+  const repeticiones =  Array.from({ length: rep });
+  return (
+      <div className={styles.tarjeta}>
+        <span>{children}</span>
+      </div>
+  )
+}
+

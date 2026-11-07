@@ -1,0 +1,481 @@
+/* ---------- Estado ---------- */
+.estado {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.estado_exito { background: #157347; }
+.estado_aviso { background: #8a5a12; }
+.estado_peligro { background: #9b2340; }
+.estado_info { background: #1a67c9; }
+.estado_neutro { background: #475a7a; }
+.estado_verde { background: #0f766e; }
+
+/* ---------- BarraFiltros ---------- */
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.buscador {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.iconoBuscar {
+  position: absolute;
+  left: 13px;
+  top: 12px;
+  color: #8fa6c6;
+  pointer-events: none;
+}
+.inputBuscar,
+.select,
+.control {
+  box-sizing: border-box;
+  height: 44px;
+  background: #0a1830;
+  border: 1px solid #24406b;
+  border-radius: 10px;
+  color: #e6efff;
+  font-size: 15px;
+  font-family: inherit;
+}
+.inputBuscar {
+  width: 100%;
+  padding: 0 14px 0 42px;
+}
+.select {
+  padding: 0 14px;
+}
+.inputBuscar::placeholder,
+.control::placeholder {
+  color: #8fa6c6;
+}
+.inputBuscar:focus-visible,
+.select:focus-visible,
+.control:focus-visible,
+.botonAccion:focus-visible {
+  outline: 2px solid #6db3ff;
+  outline-offset: 2px;
+}
+
+/* ---------- TarjetaResumen ---------- */
+.resumen {
+  flex: 1 1 200px;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #0d1d36;
+  border: 1px solid #14294a;
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+.numero {
+  font-size: 28px;
+  font-weight: 600;
+  color: #e6efff;
+  line-height: 1.2;
+}
+.textoResumen {
+  font-size: 14px;
+  color: #9db3d1;
+  margin-top: 2px;
+}
+
+/* ---------- GraficaBarras ---------- */
+.grafica {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  padding: 12px 8px 0;
+  background: #06122a;
+  border-radius: 12px;
+  border-bottom: 1px solid #24406b;
+  box-sizing: border-box;
+}
+.columna {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.valorBarra {
+  font-size: 13px;
+  font-weight: 600;
+  color: #cfe3ff;
+}
+.zonaBarra {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.barraGrafica {
+  width: 100%;
+  max-width: 56px;
+  background: #3b9bf0;
+  border-radius: 6px 6px 0 0;
+}
+.etiquetaBarra {
+  font-size: 13px;
+  color: #9db3d1;
+  padding-bottom: 8px;
+}
+
+/* ---------- Campo ---------- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.etiquetaCampo {
+  font-size: 13px;
+  font-weight: 600;
+  color: #9db3d1;
+}
+.control {
+  width: 100%;
+  padding: 0 12px;
+}
+textarea.control {
+  height: auto;
+  padding: 10px 12px;
+  resize: vertical;
+}
+.ayuda {
+  font-size: 13px;
+  color: #9db3d1;
+}
+
+/* ---------- TarjetaSolicitud ---------- */
+.solicitud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: #06122a;
+  border: 1px solid #12284a;
+  border-radius: 12px;
+  color: #e6efff;
+}
+.solFolio {
+  flex: 0 0 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.solFolio span {
+  font-size: 13px;
+  color: #9db3d1;
+}
+.solTexto {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.solTitulo {
+  font-size: 16px;
+  font-weight: 600;
+}
+.solDetalle {
+  font-size: 14px;
+  color: #9db3d1;
+  margin-top: 2px;
+}
+
+/* ---------- AccionesFila (también las usa TarjetaSolicitud) ---------- */
+.acciones {
+  display: flex;
+  gap: 8px;
+}
+.botonAccion {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #123a73;
+  color: #8cc4ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+
+
+.boton_agr {
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.boton_agr:focus-visible {
+  outline: 2px solid #6db3ff;
+  outline-offset: 2px;
+}
+.boton_primario { background: #1a67c9; color: #ffffff; }
+.boton_primario:hover { background: #2276de; }
+.boton_secundario { background: transparent; border: 1px solid #3a5f96; color: #9fcbff; }
+.boton_secundario:hover { background: #0f2a52; }
+.boton_aprobar { background: #157347; color: #ffffff; }
+.boton_aprobar:hover { background: #1a8a56; }
+.boton_rechazar { background: #4a1b2e; color: #ff9aab; }
+.boton_rechazar:hover { background: #5e2339; }
+
+.barraEntradas {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  min-height: 44px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.busquedaEntrada {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fechaEntrada {
+  flex: 0 0 150px;
+  width: 150px;
+  display: flex;
+  align-items: center;
+  background-color: #050C1A;
+  border-radius: 20px;
+}
+.fechaEntrada select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  flex: none;
+  height: 40px;
+}
+.botonEntrada {
+  flex: 0 0 auto;
+}
+
+/* ELEMENTOS 2*/
+
+/* Distribución compartida por las pantallas. Todo se acomoda aquí. */
+
+/* ---------- Columnas ---------- */
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+}
+.lateral {
+  flex: 0 1 340px;
+  min-width: 0;
+}
+.principal {
+  flex: 999 1 520px;
+  min-width: 0;
+}
+.mitad {
+  flex: 1 1 460px;
+  min-width: 0;
+}
+
+/* ---------- Paneles y títulos ---------- */
+.panel {
+  box-sizing: border-box;
+  background: #0d1d36;
+  border: 1px solid #14294a;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tituloPanel {
+  margin: 0;
+  font-weight: 600;
+  color: #c4e3ff;
+}
+.textoSuave {
+  margin: 0;
+  font-size: 14px;
+  color: #9db3d1;
+}
+
+/* ---------- Bloques internos ---------- */
+.filaCampos {
+  display: flex;
+  gap: 12px;
+}
+.filaCampos > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.resumenes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cuadricula {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tarjeta {
+  background: #06122a;
+  border: 1px solid #12284a;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #e6efff;
+}
+.cabeceraTarjeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.tituloTarjeta {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  background: #0a1830;
+  border: 1px solid #1a3157;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #cfe3ff;
+}
+
+/* ---------- Solicitudes: pestañas ---------- */
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.empujar {
+  margin-left: auto;
+}
+
+/* ---------- Catálogo: categorías ---------- */
+.categorias {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.categoria {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #0a1830;
+  color: #cfe3ff;
+  font-size: 15px;
+  font-family: inherit;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+.categoria:hover {
+  background: #0f2a52;
+}
+.categoriaActiva,
+.categoriaActiva:hover {
+  background: #1a67c9;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* ---------- Autorizaciones: cola y detalle ---------- */
+.itemCola {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #12284a;
+  border-radius: 12px;
+  background: #06122a;
+  color: #e6efff;
+  font-size: 14px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.itemCola:hover {
+  background: #0a1c3a;
+}
+.itemColaActivo {
+  border-color: #3b9bf0;
+  background: #0f2a52;
+}
+.colaFila {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.colaFolio {
+  font-size: 15px;
+  font-weight: 600;
+}
+.cabeceraDetalle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.entradaNumero {
+  width: 100%;
+  min-width: 90px;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 12px;
+  background: #0a1830;
+  border: 1px solid #24406b;
+  border-radius: 10px;
+  color: #e6efff;
+  font-size: 15px;
+  font-family: inherit;
+}
+.entradaNumero:focus-visible {
+  outline: 2px solid #6db3ff;
+  outline-offset: 2px;
+}
