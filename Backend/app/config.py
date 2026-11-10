@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     db_name: str
     db_user: str
     db_password: str
+    secret_key: str
+    jwt_algoritmo: str = "HS256"
+    jwt_minutos:int = 60
 
     model_config = SettingsConfigDict(env_file=RUTA_ENV, extra="ignore")
 

@@ -2,9 +2,11 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.dependencia import get_db
+from app.dependencias import get_db
+from app.routers import auth
 
 app = FastAPI(title="SICIC Insumos")
+app.include_router(auth.router)
 
 @app.get("/salud")
 def salud():
