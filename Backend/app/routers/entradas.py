@@ -1,16 +1,16 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from datetime import date
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select, func, or_
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from app.dependencias import get_db, usuario_actual, require_roles
-from app.models.insumo import Insumo
-from app.schemas.entrada import Linea_Entrada, Crear_Entrada
+from app.schemas.entrada import Crear_Entrada, Pagina_Entrada, Salida_Detalle_Entrada
 from app.models.proveedor import Proveedor
 from app.models.comprobante import Comprobante
 from app.models.usuario import Usuario
+from app.models.insumo import Insumo
 from app.models.detalle_entrada import DetalleEntrada
 from app.models.entrada import Entrada
-
 
 router = APIRouter(prefix="/entradas", tags=["entradas"], dependencies=[Depends(usuario_actual)])
 
@@ -65,3 +65,104 @@ def crear(datos:Crear_Entrada, usuario: Usuario = Depends(usuario_actual), db: S
         db.rollback()
         raise HTTPException(status_code = 409, detail = "el comprobante ya existe")
     return {"id_entrada": entrada.id_entrada, "validacion": entrada.validacion}
+
+
+@router.get("", response_model=Pagina_Entrada)
+def listar(
+    q: str | None = Query(default=None, max_length=100),
+    id_proveedor: int | None = None,
+    validacion: bool | None = None,
+    desde: date | None = None,
+    hasta: date | None = None,
+    pagina: int = Query(default=1, ge=1),
+    por_pagina: int = Query(default=20, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    consulta = (
+        select(
+            Entrada.id_entrada,
+            Comprobante.folio,
+            Entrada.fecha_entrega,
+            Proveedor.nombre_comercial.label("proveedor"),
+            func.count(DetalleEntrada.id_insumo).label("num_insumos"),
+            Comprobante.monto_total.label("total"),
+            Usuario.nombre.label("registro"),
+            Entrada.validacion,
+        )
+        .join(Comprobante, Entrada.id_comprobante == Comprobante.id_comprobante)
+        .join(Proveedor, Comprobante.id_proveedor == Proveedor.id_proveedor)
+        .join(Usuario, Entrada.id_usuario_registro == Usuario.id_usuario)
+        .outerjoin(DetalleEntrada, DetalleEntrada.id_entrada == Entrada.id_entrada)
+        .group_by(Entrada.id_entrada, Comprobante.id_comprobante, Proveedor.id_proveedor, Usuario.id_usuario)
+    )
+
+    if q:
+        patron = f"%{q.strip()}%"
+        consulta = consulta.where(or_(Comprobante.folio.ilike(patron), Proveedor.nombre_comercial.ilike(patron)))
+    if id_proveedor is not None:
+        consulta = consulta.where(Comprobante.id_proveedor == id_proveedor)
+    if validacion is not None:
+        consulta = consulta.where(Entrada.validacion == validacion)
+    if desde:
+        consulta = consulta.where(Entrada.fecha_entrega >= desde)
+    if hasta:
+        consulta = consulta.where(Entrada.fecha_entrega <= hasta)
+
+    total = db.scalar(select(func.count()).select_from(consulta.subquery()))
+
+    filas = db.execute(
+        consulta.order_by(Entrada.id_entrada.desc())
+        .offset((pagina - 1) * por_pagina)
+        .limit(por_pagina)
+    ).all()
+
+    items = [dict(fila._mapping) for fila in filas]
+    return {"items": items, "total": total}
+
+
+@router.get("/{id_entrada}", response_model=Salida_Detalle_Entrada)
+def detalle(id_entrada: int, db: Session = Depends(get_db)):
+    consulta = (
+        select(
+            Entrada.id_entrada,
+            Comprobante.folio,
+            Comprobante.tipo_comprobante,
+            Comprobante.uuid_cfdi,
+            Comprobante.fecha_emision,
+            Comprobante.monto_subtotal,
+            Comprobante.monto_impuesto,
+            Comprobante.monto_total,
+            Comprobante.metodo_pago,
+            Comprobante.ubicacion_original_fisico,
+            Comprobante.notas,
+            Entrada.fecha_entrega,
+            Entrada.observaciones,
+            Proveedor.nombre_comercial.label("proveedor"),
+            Usuario.nombre.label("registro"),
+            Entrada.validacion,
+        )
+        .join(Comprobante, Entrada.id_comprobante == Comprobante.id_comprobante)
+        .join(Proveedor, Comprobante.id_proveedor == Proveedor.id_proveedor)
+        .join(Usuario, Entrada.id_usuario_registro == Usuario.id_usuario)
+        .where(Entrada.id_entrada == id_entrada)
+    )
+    fila = db.execute(consulta).first()
+
+    if fila is None:
+        raise HTTPException(status_code=404, detail="La entrada no existe o no se encontró")
+
+    filas_lineas = db.execute(
+        select(
+            DetalleEntrada.id_insumo,
+            Insumo.nombre.label("nombre"),
+            DetalleEntrada.cantidad,
+            DetalleEntrada.costo_unitario,
+            (DetalleEntrada.cantidad * DetalleEntrada.costo_unitario).label("subtotal"),
+        )
+        .join(Insumo, DetalleEntrada.id_insumo == Insumo.id_insumo)
+        .where(DetalleEntrada.id_entrada == id_entrada)
+    ).all()
+
+    datos = dict(fila._mapping)
+    datos["lineas"] = [dict(f._mapping) for f in filas_lineas]
+    return datos

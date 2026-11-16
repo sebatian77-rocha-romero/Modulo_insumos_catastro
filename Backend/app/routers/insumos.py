@@ -49,7 +49,6 @@ def listar(
     items = db.scalars(consulta.order_by(Insumo.nombre).limit(limit).offset(offset)).all()
 
     return {"items": items, "total": total}
-
 @router.get("/{id_insumo}", response_model=Salida_Insumo)
 
 def obtener(id_insumo: int, db: Session = Depends(get_db)):
