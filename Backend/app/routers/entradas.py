@@ -1,5 +1,5 @@
-from datetime import date
-from fastapi import APIRouter, Depends, HTTPException, Query
+from datetime import date, datetime
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import select, func, or_
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
@@ -8,9 +8,12 @@ from app.schemas.entrada import Crear_Entrada, Pagina_Entrada, Salida_Detalle_En
 from app.models.proveedor import Proveedor
 from app.models.comprobante import Comprobante
 from app.models.usuario import Usuario
+from app.models.rol import Rol
 from app.models.insumo import Insumo
 from app.models.detalle_entrada import DetalleEntrada
 from app.models.entrada import Entrada
+from app.models.movimientos import Movimiento
+from app.models.bitacora import Bitacora
 
 router = APIRouter(prefix="/entradas", tags=["entradas"], dependencies=[Depends(usuario_actual)])
 
@@ -166,3 +169,47 @@ def detalle(id_entrada: int, db: Session = Depends(get_db)):
     datos = dict(fila._mapping)
     datos["lineas"] = [dict(f._mapping) for f in filas_lineas]
     return datos
+
+@router.post("/{id_entrada}/validar", dependencies=[Depends(require_roles("administrador", "administrativo"))])
+def validar(id_entrada: int, request: Request, usuario: Usuario = Depends(usuario_actual), db: Session = Depends(get_db)):
+    entrada = db.get(Entrada, id_entrada)
+    rol = db.get(Rol, usuario.id_rol)
+    if not entrada:
+        raise HTTPException(status_code=404, detail="entrada no encontrada")
+    if entrada.validacion:
+        raise HTTPException(status_code=409, detail="la entrada ya fue validada")
+    if entrada.id_usuario_registro == usuario.id_usuario and rol.nombre != "administrador":
+        raise HTTPException(status_code=403, detail="no puedes validavenv r una entrada que tu mismo registraste")
+
+    lineas = db.scalars(select(DetalleEntrada).where(DetalleEntrada.id_entrada == id_entrada)).all()
+
+    for linea in lineas:
+        insumo = db.get(Insumo, linea.id_insumo, with_for_update=True)
+        anterior = insumo.existencia_actual
+        insumo.existencia_actual = anterior + linea.cantidad
+        db.add(Movimiento(
+            tipo = "entrada",
+            id_insumo = linea.id_insumo,
+            cantidad = linea.cantidad,
+            existencia_anterior = anterior,
+            existencia_nueva = insumo.existencia_actual,
+            id_entrada = entrada.id_entrada,
+            id_usuario = usuario.id_usuario
+        ))
+
+    entrada.validacion = True
+    entrada.id_usuario_validacion = usuario.id_usuario
+    entrada.fecha_validacion = datetime.now()
+
+    db.add(Bitacora(
+        id_usuario = usuario.id_usuario,
+        accion = "validar_entrada",
+        tabla_afectada = "entradas",
+        id_registro_afectado = entrada.id_entrada,
+        valor_anterior = "validacion=False",
+        valor_nuevo = "validacion=True",
+        ip_origen = request.client.host,
+    ))
+
+    db.commit()
+    return {"id_entrada": entrada.id_entrada, "validacion": entrada.validacion}
