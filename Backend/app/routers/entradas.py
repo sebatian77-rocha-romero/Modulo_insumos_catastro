@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from sqlalchemy import select, func, or_
+from sqlalchemy import select, func, or_, delete
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from app.dependencias import get_db, usuario_actual, require_roles
@@ -179,7 +179,7 @@ def validar(id_entrada: int, request: Request, usuario: Usuario = Depends(usuari
     if entrada.validacion:
         raise HTTPException(status_code=409, detail="la entrada ya fue validada")
     if entrada.id_usuario_registro == usuario.id_usuario and rol.nombre != "administrador":
-        raise HTTPException(status_code=403, detail="no puedes validavenv r una entrada que tu mismo registraste")
+        raise HTTPException(status_code=403, detail="no puedes validar una entrada que tu mismo registraste")
 
     lineas = db.scalars(select(DetalleEntrada).where(DetalleEntrada.id_entrada == id_entrada)).all()
 
@@ -213,3 +213,30 @@ def validar(id_entrada: int, request: Request, usuario: Usuario = Depends(usuari
 
     db.commit()
     return {"id_entrada": entrada.id_entrada, "validacion": entrada.validacion}
+
+@router.post("/{id_entrada}/cancelar", dependencies=[Depends(require_roles("administrador", "administrativo"))])
+def cancelar(id_entrada: int, request: Request, usuario: Usuario = Depends(usuario_actual), db: Session = Depends(get_db)):
+    entrada = db.get(Entrada, id_entrada, with_for_update=True)
+    if not entrada:
+        raise HTTPException(status_code=404, detail="entrada no encontrada")
+    if entrada.validacion:
+        raise HTTPException(status_code=409, detail="no se peude cancelar una entrada ya validada")
+
+    id_comprobante = entrada.id_comprobante
+
+    db.execute(delete(DetalleEntrada).where(DetalleEntrada.id_entrada == id_entrada))
+    db.execute(delete(Entrada).where(Entrada.id_entrada == id_entrada))
+    db.execute(delete(Comprobante).where(Comprobante.id_comprobante == id_comprobante))
+
+    db.add(Bitacora(
+        id_usuario = usuario.id_usuario,
+        accion = "cancelar_entrada",
+        tabla_afectada = "entradas",
+        id_registro_afectado = entrada.id_entrada,
+        valor_anterior = "pendiente",
+        valor_nuevo = "eliminada",
+        ip_origen = request.client.host,
+    ))
+
+    db.commit()
+    return {"id_entrada": id_entrada, "cancelar": True}
