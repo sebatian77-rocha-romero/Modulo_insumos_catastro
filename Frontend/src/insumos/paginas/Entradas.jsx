@@ -6,6 +6,8 @@ import { Paginacion } from '../componentes/Paginacion'
 import { Fondo_tabla } from '../componentes/Sections'
 import { TablaDatos } from '../componentes/tabla_insumos'
 import { api } from '../../api'
+import { useAuth } from '../../auth/AuthContext'
+
 
 
 const dinero = (valor) => 
@@ -29,33 +31,10 @@ const filtros = [
 
 const POR_PAGINA = 10
 
-const COLUMNAS = [
-  { titulo: 'Comprobante', campo: 'folio' },
-  { titulo: 'Entrega', campo: 'fecha' },
-  { titulo: 'Proveedor', campo: 'proveedor' },
-  { titulo: 'Insumos', campo: 'insumos' },
-  { titulo: 'Total', campo: 'total' },
-  { titulo: 'Registró', campo: 'registro' },
-  {
-    titulo: 'Estado',
-    render: ({ estado }) => (
-      <Estado tipo={estado === 'Validada' ? 'exito' : 'aviso'}>{estado}</Estado>
-    ),
-  },
-  {
-    titulo: 'Acciones',
-    render: (entrada) => (
-      <>
-        <Btn_agregar tipo="secundario">Ver</Btn_agregar>
-        {entrada.estado === 'Pendiente' && <Btn_agregar>Validar</Btn_agregar>}
-      </>
-    ),
-  },
-]
-
-
 export default function Entradas() {
   const navigate = useNavigate()
+  const { usuario } = useAuth()
+  const puedeValidar = ['administrador', 'administrativo'].includes(usuario?.rol)
   const [cargando, setCargando] = useState(true)
   const [entradas, setEntradas] = useState([])
   const [error, setError] = useState('')
@@ -63,35 +42,48 @@ export default function Entradas() {
   const [pagina, setPagina] = useState(1)
   const [orden, setOrden] = useState('')
 
+
   const filtrosConEstado = filtros.map((f) => ({
     ...f,
     valor: orden,
     onChange: (v) => { setOrden(v); setPagina(1) },
   }))
 
-  useEffect(() => {
-    async function cargar() {
-      try {
-        const datos = await api('/entradas?por_pagina=100')
-        setEntradas(datos.items.map((e) => ({
-          id: e.id_entrada,
-          folio: e.folio || 'Sin folio',
-          fecha: e.fecha_entrega,
-          proveedor: e.proveedor,
-          insumos: e.num_insumos,
-          total: dinero(e.total),
-          totalNumero: Number(e.total),
-          registro: e.registro,
-          estado: e.validacion ? 'Validada' : 'Pendiente',
-        })))
-      } catch (err) {
-        setError(err.message)
-      } finally {
-        setCargando(false)
-      }
+  async function cargar() {
+    try {
+      const datos = await api('/entradas?por_pagina=100')
+      setEntradas(datos.items.map((e) => ({
+        id: e.id_entrada,
+        folio: e.folio || 'Sin folio',
+        fecha: e.fecha_entrega,
+        proveedor: e.proveedor,
+        insumos: e.num_insumos,
+        total: dinero(e.total),
+        totalNumero: Number(e.total),
+        registro: e.registro,
+        estado: e.validacion ? 'Validada' : 'Pendiente',
+      })))
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setCargando(false)
     }
+  }
+
+  useEffect(() => {
     cargar()
   }, [])
+
+  async function validar(entrada) {
+    if (!window.confirm(`¿Validar la entrada ${entrada.folio}? Esto suma las existencias al inventario.`)) return
+    setError('')
+    try {
+      await api(`/entradas/${entrada.id}/validar`, { method: 'POST' })
+      await cargar()                // recarga la lista: ahora aparece como "Validada"
+    } catch (err) {
+      setError(err.message)         // 409, 403... el mensaje del backend
+    }
+  }
 
   const termino = busqueda.trim().toLowerCase()
 
@@ -122,6 +114,31 @@ export default function Entradas() {
   }
 
   const visibles = ordenados.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
+  const COLUMNAS = [
+    { titulo: 'Comprobante', campo: 'folio' },
+    { titulo: 'Entrega', campo: 'fecha' },
+    { titulo: 'Proveedor', campo: 'proveedor' },
+    { titulo: 'Insumos', campo: 'insumos' },
+    { titulo: 'Total', campo: 'total' },
+    { titulo: 'Registró', campo: 'registro' },
+    {
+      titulo: 'Estado',
+      render: ({ estado }) => (
+        <Estado tipo={estado === 'Validada' ? 'exito' : 'aviso'}>{estado}</Estado>
+      ),
+    },
+    {
+      titulo: 'Acciones',
+      render: (entrada) => (
+        <>
+          <Btn_agregar tipo="secundario" onClick={() => navigate(`${entrada.id}`)}>Ver</Btn_agregar>
+          {entrada.estado === 'Pendiente' && puedeValidar && (
+            <Btn_agregar onClick={() => validar(entrada)}>Validar</Btn_agregar>
+          )}
+        </>
+      ),
+    },
+  ]
 
   return (
     <>
