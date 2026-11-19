@@ -14,6 +14,7 @@ import Autorizaciones from './paginas/admin/Autorizaciones'
 import Bitacora from './paginas/Bitacora'
 import MenuLateral from './componentes/Menu'
 import NuevaEntrada from './paginas/NuevaEntrada'
+import DetalleEntrada from './paginas/DetalleEntrada'
 
 
 export default function ModuloInsumos() {
@@ -35,6 +36,7 @@ export default function ModuloInsumos() {
             <Route path="autorizaciones" element={<Autorizaciones />} />
             <Route path="bitacora" element={<Bitacora />} />
             <Route path="entradas/nueva" element={<NuevaEntrada />} />
+            <Route path="entradas/:id" element={<DetalleEntrada />} />
             <Route path="*" element={<p style={{ color: 'white' }}>Esa pantalla no existe.</p>} />
           </Routes>
         </main>
