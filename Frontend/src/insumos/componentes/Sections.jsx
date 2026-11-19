@@ -73,3 +73,11 @@ export function Agrupacion({ children }) {
         </div>
     )
 }
+
+export function Barra({ children}) {
+  return (
+    <div className={styles.barra}>
+      {children}
+    </div>
+  )
+}

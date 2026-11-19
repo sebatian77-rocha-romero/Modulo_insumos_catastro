@@ -1,24 +1,43 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState, useEffect } from 'react'
+import { api } from '../api'
 
 const AuthContext = createContext(null)
 
-export function AuthProvider({ children }) {
-  const [usuario, setUsuario] = useState(null)
+export function AuthProvider({ children }) {    
+    const [usuario, setUsuario] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('usuario'))
+    } catch {
+      return null
+    }
+  })
+
+    useEffect(() => {
+      if (usuario) {
+        api('/auth/me').catch(() => {})   // si da 401, api() limpia todo y redirige
+    }
+    }, [])
 
   async function iniciarSesion(nombre, contrasena) {
-    // TEMPORAL: simula la respuesta del backend.
-    // Después aquí va un fetch('/api/login', ...) y FastAPI valida las credenciales.
-    // Nunca se valida la contraseña en el frontend: cualquiera puede leer ese código.
-    await new Promise((resolver) => setTimeout(resolver, 400))
+    try {
+      const datos = await api ('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ correo: nombre, contrasena}),
+      })
+      localStorage.setItem('token', datos.access_token)
 
-    if (nombre === 'demo' && contrasena === 'demo123') {
-      setUsuario({ nombre: 'Demo', rol: 'administrador' })
+      const session = { nombre: datos.nombre, rol: datos.rol }
+      localStorage.setItem('usuario', JSON.stringify(session))
+      setUsuario(session)
       return true
+    } catch {
+      return false
     }
-    return false
   }
-
+  
   function cerrarSesion() {
+    localStorage.removeItem('token')
+    localStorage.removeItem('usuario')
     setUsuario(null)
   }
 

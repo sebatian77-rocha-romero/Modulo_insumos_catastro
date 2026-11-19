@@ -3,6 +3,7 @@ import styles from './Elementos.module.css'
 import Icono from './Icono'
 import { BarraBusqueda } from './tabla_insumos'
 import { Fecha_select } from './select_fecha'
+import { Barra } from './Sections'
 
 /* ------------------------------------------------------------------
    Estado: etiqueta de color (Disponible, Stock bajo, Pendiente...)
@@ -50,6 +51,15 @@ export function BarraEntradas({ valor = '', onBuscar, onAgregar }) {
         <Btn_agregar onClick={onAgregar}>+ Nuevo</Btn_agregar>
       </div>
     </div>
+  )
+}
+
+export function Agrupado() {
+  return(
+    <Barra>
+      <BarraFiltros />
+      <Btn_agregar />
+    </Barra>
   )
 }
 

@@ -5,14 +5,11 @@ import { Btn_agregar, BarraFiltros, Estado } from '../componentes/Elementos'
 import { Paginacion } from '../componentes/Paginacion'
 import { Fondo_tabla } from '../componentes/Sections'
 import { TablaDatos } from '../componentes/tabla_insumos'
+import { api } from '../../api'
 
 
-
-const ENTRADAS = [
-  { id: 1, folio: 'A-10234', fecha: '04 nov 2026', proveedor: 'Papelería Central', insumos: 3, total: '$5,022.80', registro: 'Luis Ortega', estado: 'Pendiente' },
-  { id: 2, folio: 'FAC-8891', fecha: '02 nov 2026', proveedor: 'Suministros del Norte', insumos: 1, total: '$2,436.00', registro: 'Luis Ortega', estado: 'Validada' },
-  { id: 3, folio: 'A-10198', fecha: '30 oct 2026', proveedor: 'Higiene Total', insumos: 2, total: '$1,980.50', registro: 'Ana Martínez', estado: 'Validada' },
-]
+const dinero = (valor) => 
+  Number(valor).toLocaleString('es-MX')
 
 const filtros = [
   {
@@ -26,12 +23,11 @@ const filtros = [
       { valor: 'mas barratos', texto: 'mas barratos' },
       { valor: 'mayor cantidad de insumo', texto: 'mayor cantidad de insumo' },
       { valor: 'menor cantidad de insumo', texto: 'menor cantidad de insumo' },
-
     ],
   },
 ]
 
-const POR_PAGINA = 1
+const POR_PAGINA = 10
 
 const COLUMNAS = [
   { titulo: 'Comprobante', campo: 'folio' },
@@ -60,36 +56,86 @@ const COLUMNAS = [
 
 export default function Entradas() {
   const navigate = useNavigate()
-  const [pagina, setPagina] = useState(1)
   const [cargando, setCargando] = useState(true)
+  const [entradas, setEntradas] = useState([])
+  const [error, setError] = useState('')
   const [busqueda, setBusqueda] = useState('')
+  const [pagina, setPagina] = useState(1)
+  const [orden, setOrden] = useState('')
+
+  const filtrosConEstado = filtros.map((f) => ({
+    ...f,
+    valor: orden,
+    onChange: (v) => { setOrden(v); setPagina(1) },
+  }))
 
   useEffect(() => {
-    const temporizador = setTimeout(() => setCargando(false), 3000)
-    return () => clearTimeout(temporizador)
+    async function cargar() {
+      try {
+        const datos = await api('/entradas?por_pagina=100')
+        setEntradas(datos.items.map((e) => ({
+          id: e.id_entrada,
+          folio: e.folio || 'Sin folio',
+          fecha: e.fecha_entrega,
+          proveedor: e.proveedor,
+          insumos: e.num_insumos,
+          total: dinero(e.total),
+          totalNumero: Number(e.total),
+          registro: e.registro,
+          estado: e.validacion ? 'Validada' : 'Pendiente',
+        })))
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setCargando(false)
+      }
+    }
+    cargar()
   }, [])
 
   const termino = busqueda.trim().toLowerCase()
-  const filtrados = ENTRADAS.filter((entrada) =>
+
+  const filtrados = entradas.filter((entrada) =>
     [entrada.folio, entrada.fecha, entrada.proveedor, entrada.insumos, entrada.total, entrada.registro, entrada.estado]
       .join(' ')
       .toLowerCase()
       .includes(termino)
   )
-  const visibles = filtrados.slice((pagina - 3) * POR_PAGINA, pagina * POR_PAGINA)
+  .filter((entrada) => {
+    if (orden === 'validado') return entrada.estado === 'Validada'
+    if (orden === 'pendiente') return entrada.estado === 'Pendiente'
+    return true
+  })
+
+  const ordenados = [...filtrados].sort((a, b) => {
+    if (orden === 'mas reciente') return b.fecha.localeCompare(a.fecha)
+    if (orden === 'mayor cantidad') return b.totalNumero - a.totalNumero
+    if (orden === 'mas barratos') return a.totalNumero - b.totalNumero
+    if (orden === 'mayor cantidad de insumo') return b.insumos - a.insumos
+    if (orden === 'menor cantidad de insumo') return a.insumos - b.insumos
+    return 0
+  })
 
   function buscar(texto) {
     setBusqueda(texto)
-    setPagina(3)
+    setPagina(1)
   }
+
+  const visibles = ordenados.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
 
   return (
     <>
       <Encabezado titulo="Entradas" icono="entradas" />
       <Fondo_tabla>
-        <BarraFiltros placeholder="Buscar por comprobante" filtros={filtros} />
-        <Btn_agregar onClick={() => navigate('nueva')}>+ Nueva entrada</Btn_agregar>
-
+        <BarraFiltros
+          placeholder="Buscar por comprobante"
+          valor={busqueda}
+          onBuscar={buscar}
+          filtros={filtrosConEstado}
+        >
+          <Btn_agregar onClick={() => navigate('nueva')}>+ Nueva entrada</Btn_agregar>
+        </BarraFiltros>
+        {error && <p role="alert">{error}</p>}
         <TablaDatos
           columnas={COLUMNAS}
           items={visibles}

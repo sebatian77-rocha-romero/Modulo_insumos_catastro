@@ -39,6 +39,8 @@
   height: auto;
   border: 1px solid #14294a;
   box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: auto;
 }
 
 .agrupacion {
@@ -56,4 +58,11 @@
 .agrupacion > *:first-child {
   flex: 1;
   min-width: 0;
+}
+
+.barra {
+  display: flex;
+  align-items: center;   /* alinea verticalmente */
+  gap: 12px;
+  flex-wrap: wrap;       /* en pantallas angostas, baja a la siguiente línea */
 }

@@ -39,6 +39,7 @@
   border-spacing: 0;
   border-radius: 16px;
   overflow: hidden;
+  overflow-x: auto;
   border:  none;
   border: 1px solid #14294a;
   box-sizing: border-box;
