@@ -18,6 +18,14 @@ export async function api(ruta, opciones = {}) {
     throw new Error("Sesión expirada");
   }
 
+  if (!res.ok) {
+    const detalle = datos?.detail
+    const mensaje = Array.isArray(detalle)
+      ? detalle.map((d) => `${d.loc?.slice(1).join('.')}: ${d.msg}`).join(' · ')
+      : detalle
+    throw new Error(mensaje || 'Error del servidor')
+  }
+
 
 
   const datos = await res.json().catch(() => null);

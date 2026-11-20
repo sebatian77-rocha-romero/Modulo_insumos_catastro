@@ -1,23 +1,49 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api'
+import { useAuth } from '../../auth/AuthContext'
+import { Btn_agregar, Btn_secundario } from '../componentes/Elementos'
 
 export default function DetalleEntrada() {
   const { id } = useParams()        // el :id de la URL
   const navigate = useNavigate()
   const [entrada, setEntrada] = useState(null)
   const [error, setError] = useState('')
+  const { usuario } = useAuth()
+  const puedeActuar = ['administrador', 'administrativo'].includes(usuario?.rol)
+  const [errorAccion, setErrorAccion] = useState('')
 
-  useEffect(() => {
-    async function cargar() {
-      try {
-        setEntrada(await api(`/entradas/${id}`))
-      } catch (err) {
-        setError(err.message)     // aquí llega el 404 "La entrada no existe..."
-      }
+  async function cargar() {
+    try {
+      setEntrada(await api(`/entradas/${id}`))
+    } catch (err) {
+      setError(err.message)
     }
-    cargar()
-  }, [id])
+  }
+
+  useEffect(() => { cargar() }, [id])
+
+  async function validar() {
+    if (!window.confirm('¿Validar esta entrada? Esto suma las existencias al inventario.')) return
+    setErrorAccion('')
+    try {
+      await api(`/entradas/${id}/validar`, { method: 'POST' })
+      await cargar()                  // se actualiza el estado en pantalla
+    } catch (err) {
+      setErrorAccion(err.message)
+    }
+  }
+
+  async function cancelar() {
+    if (!window.confirm('¿Cancelar esta entrada pendiente? Se eliminará junto con su comprobante.')) return
+    setErrorAccion('')
+    try {
+      await api(`/entradas/${id}/cancelar`, { method: 'POST' })
+      navigate('/entradas')           // ya no existe: vuelve a la lista (usa tu ruta real)
+    } catch (err) {
+      setErrorAccion(err.message)
+    }
+  }
 
   if (error) return <p role="alert">{error}</p>
   if (!entrada) return <p>Cargando...</p>
@@ -33,6 +59,13 @@ export default function DetalleEntrada() {
       <p>Fecha de entrega: {entrada.fecha_entrega}</p>
       <p>Registró: {entrada.registro}</p>
       <p>Estado: {entrada.validacion ? 'Validada' : 'Pendiente'}</p>
+      {!entrada.validacion && puedeActuar && (
+        <>
+          <Btn_agregar onClick={validar}>Validar</Btn_agregar>
+          <Btn_secundario onClick={cancelar}>Cancelar entrada</Btn_secundario>
+        </>
+      )}
+      {errorAccion && <p role="alert">{errorAccion}</p>}
       <p>Total: {Number(entrada.monto_total).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })}</p>
 
       <h2>Insumos</h2>

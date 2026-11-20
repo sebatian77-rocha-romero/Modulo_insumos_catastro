@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Encabezado from '../componentes/Encabezado'
-import { Btn_agregar, BarraFiltros, Estado } from '../componentes/Elementos'
+import { Btn_agregar, Btn_secundario, BarraFiltros, Estado } from '../componentes/Elementos'
 import { Paginacion } from '../componentes/Paginacion'
 import { Fondo_tabla } from '../componentes/Sections'
 import { TablaDatos } from '../componentes/tabla_insumos'
@@ -35,6 +35,7 @@ export default function Entradas() {
   const navigate = useNavigate()
   const { usuario } = useAuth()
   const puedeValidar = ['administrador', 'administrativo'].includes(usuario?.rol)
+  const puedeCancelar = ['administrador', 'administrativo'].includes(usuario?.rol)
   const [cargando, setCargando] = useState(true)
   const [entradas, setEntradas] = useState([])
   const [error, setError] = useState('')
@@ -79,6 +80,17 @@ export default function Entradas() {
     setError('')
     try {
       await api(`/entradas/${entrada.id}/validar`, { method: 'POST' })
+      await cargar()                // recarga la lista: ahora aparece como "Validada"
+    } catch (err) {
+      setError(err.message)         // 409, 403... el mensaje del backend
+    }
+  }
+
+  async function cancelar(entrada) {
+    if (!window.confirm(`¿Cancelar la entrada ${entrada.folio}? Se eliminará junto con su comprobante. No afecta el inventario.`)) return
+    setError('')
+    try {
+      await api(`/entradas/${entrada.id}/cancelar`, { method: 'POST' })
       await cargar()                // recarga la lista: ahora aparece como "Validada"
     } catch (err) {
       setError(err.message)         // 409, 403... el mensaje del backend
@@ -134,6 +146,10 @@ export default function Entradas() {
           <Btn_agregar tipo="secundario" onClick={() => navigate(`${entrada.id}`)}>Ver</Btn_agregar>
           {entrada.estado === 'Pendiente' && puedeValidar && (
             <Btn_agregar onClick={() => validar(entrada)}>Validar</Btn_agregar>
+          )}
+
+          {entrada.estado === 'Pendiente' && puedeCancelar && (
+            <Btn_secundario onClick={() => validar(entrada)}>Cancelar</Btn_secundario>
           )}
         </>
       ),

@@ -36,6 +36,14 @@ export function Btn_agregar({ tipo = 'primario', children, ...resto }) {
   )
 }
 
+export function Btn_secundario({ tipo = 'rechazar', children, ...resto }) {
+  return (
+    <button type="button" className={`${styles.boton_agr} ${styles['boton_' + tipo]}`} {...resto}>
+      {children}
+    </button>
+  )
+}
+
 export function BarraEntradas({ valor = '', onBuscar, onAgregar }) {
   const [periodo, setPeriodo] = useState('7')
 
