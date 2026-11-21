@@ -9,7 +9,6 @@ import { api } from '../../api'
 import { useAuth } from '../../auth/AuthContext'
 
 
-
 const dinero = (valor) => 
   Number(valor).toLocaleString('es-MX')
 
@@ -149,7 +148,7 @@ export default function Entradas() {
           )}
 
           {entrada.estado === 'Pendiente' && puedeCancelar && (
-            <Btn_secundario onClick={() => validar(entrada)}>Cancelar</Btn_secundario>
+            <Btn_secundario onClick={() => cancelar(entrada)}>Cancelar</Btn_secundario>
           )}
         </>
       ),
