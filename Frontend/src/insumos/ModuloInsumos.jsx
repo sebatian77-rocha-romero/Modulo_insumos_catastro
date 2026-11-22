@@ -15,6 +15,7 @@ import Bitacora from './paginas/Bitacora'
 import MenuLateral from './componentes/Menu'
 import NuevaEntrada from './paginas/NuevaEntrada'
 import DetalleEntrada from './paginas/DetalleEntrada'
+import FormularioInsumo from './paginas/admin/Formularioinsumo'
 
 
 export default function ModuloInsumos() {

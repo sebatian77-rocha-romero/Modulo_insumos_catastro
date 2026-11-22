@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Encabezado from '../componentes/Encabezado'
-import { Btn_agregar } from '../componentes/Elementos';
+import { Btn_agregar, Btn_secundario, Campo, TarjetaResumen } from '../componentes/Elementos';
+import { Fondo_tabla } from '../componentes/Sections';
 import { api } from '../../api';
+import styles from '../componentes/Elementos.module.css'
 
 const lista = (d) => (Array.isArray(d) ? d : d?.items ?? [])
 const nuevaLinea = () => ({ uid: Date.now() + Math.random(), id_insumo: '', cantidad: '', costo_unitario: '' })
@@ -21,8 +23,7 @@ const FORM_INICIAL = {
   observaciones: '',
 }
 
-
-export default function NuevaEntrada() {
+export default  function NuevaEntrada() {
   const navigate = useNavigate();
   const [paso, setPaso] = useState('inicio'); // 'inicio' | 'revisar'
   const [archivos, setArchivos] = useState([])
@@ -101,19 +102,41 @@ export default function NuevaEntrada() {
     return (
       <>
         <Encabezado titulo="Nueva entrada" icono="entradas" />
-        <h3>¿Cómo quieres registrar el comprobante?</h3>
-        <div>
-          <label>Escanear comprobante (JPG, PNG o PDF){' '}
-            <input type="file" accept="image/*,.pdf" multiple onChange={elegirArchivos} />
-          </label>
-        </div>
-        <div>
-          <label>Subir XML (CFDI){' '}
-            <input type="file" accept=".xml" onChange={elegirArchivos} />
-          </label>
-        </div>
-        <Btn_agregar onClick={() => setPaso('revisar')}>Captura manual</Btn_agregar>
-        <p>La entrada se guarda como pendiente. El stock sube cuando otra persona la valida.</p>
+          <section className={styles.panel}>
+            <div>
+              <h2 className={styles.tituloPanel}>¿Cómo quieres registrar el comprobante?</h2>
+              <p className={styles.textoSuave}>
+                Puedes cargar un archivo o capturar los datos manualmente.
+              </p>
+            </div>
+            <div className={styles.cuadricula}>
+              <div className={styles.tarjeta}>
+                <Campo
+                  etiqueta="Escanear comprobante (JPG, PNG o PDF)"
+                  id="archivo-comprobante"
+                  tipo="file"
+                  accept="image/*,.pdf"
+                  multiple
+                  onChange={elegirArchivos}
+                />
+              </div>
+              <div className={styles.tarjeta}>
+                <Campo
+                  etiqueta="Subir XML (CFDI)"
+                  id="archivo-xml"
+                  tipo="file"
+                  accept=".xml"
+                  onChange={elegirArchivos}
+                />
+              </div>
+            </div>
+            <div className={styles.botones}>
+              <Btn_agregar onClick={() => setPaso('revisar')}>Captura manual</Btn_agregar>
+            </div>
+            <p className={styles.textoSuave}>
+              La entrada se guarda como pendiente. El stock sube cuando otra persona la valida.
+            </p>
+          </section>
       </>
     )
   }
@@ -121,55 +144,184 @@ export default function NuevaEntrada() {
   return (
     <>
       <Encabezado titulo="Nueva entrada: revisar datos" icono="entradas" />
-      {archivos.length > 0 && <p>Archivos: {archivos.map((a) => a.name).join(', ')}</p>}
 
-      <h3>Datos del comprobante</h3>
-      <select value={form.id_proveedor} onChange={cambiar('id_proveedor')}>
-        <option value="">Elige un proveedor</option>
-        {proveedores.map((p) => (
-          <option key={p.id_proveedor} value={p.id_proveedor}>{p.nombre_comercial}</option>
-        ))}
-      </select>
-      <select value={form.tipo_comprobante} onChange={cambiar('tipo_comprobante')}>
-        <option>Factura (CFDI)</option><option>Ticket</option><option>Remisión</option>
-      </select>
-      <input placeholder="Folio" value={form.folio} onChange={cambiar('folio')} />
-      <input placeholder="UUID (opcional, 36 caracteres)" value={form.uuid_cfdi} onChange={cambiar('uuid_cfdi')} />
-      <label>Fecha de emisión <input type="date" value={form.fecha_emision} onChange={cambiar('fecha_emision')} /></label>
-      <label>Fecha de entrega <input type="date" value={form.fecha_entrega} onChange={cambiar('fecha_entrega')} /></label>
-      <input placeholder="Método de pago (opcional)" value={form.metodo_pago} onChange={cambiar('metodo_pago')} />
-      <input placeholder="Ubicación del original físico (opcional)" value={form.ubicacion_original_fisico} onChange={cambiar('ubicacion_original_fisico')} />
-      <input placeholder="Observaciones (opcional)" value={form.observaciones} onChange={cambiar('observaciones')} />
- 
-      <h3>Insumos recibidos</h3>
-      {lineas.map((l) => (
-        <div key={l.uid}>
-          <select value={l.id_insumo} onChange={(e) => cambiarLinea(l.uid, 'id_insumo', e.target.value)}>
-            <option value="">Elige un insumo</option>
-            {insumos.map((i) => (
-              <option key={i.id_insumo} value={i.id_insumo}>{i.nombre}</option>
-            ))}
-          </select>
-          <input type="number" min="1" placeholder="Cantidad" value={l.cantidad}
-            onChange={(e) => cambiarLinea(l.uid, 'cantidad', e.target.value)} />
-          <input type="number" min="0" step="0.01" placeholder="Costo unitario" value={l.costo_unitario}
-            onChange={(e) => cambiarLinea(l.uid, 'costo_unitario', e.target.value)} />
-          <span>${((Number(l.cantidad) || 0) * (Number(l.costo_unitario) || 0)).toFixed(2)}</span>
-          {lineas.length > 1 && <Btn_agregar onClick={() => quitarLinea(l.uid)}>Quitar</Btn_agregar>}
+        <div className={styles.panel}>
+          {archivos.length > 0 && (
+            <div className={styles.aviso}>
+              Archivos seleccionados: {archivos.map((a) => a.name).join(', ')}
+            </div>
+          )}
+
+          <section className={styles.panel}>
+            <h2 className={styles.tituloPanel}>Datos del comprobante</h2>
+            <div className={styles.cuadricula}>
+              <Campo
+                etiqueta="Proveedor"
+                id="proveedor"
+                tipo="select"
+                value={form.id_proveedor}
+                onChange={cambiar('id_proveedor')}
+                opciones={[
+                  { valor: '', texto: 'Elige un proveedor' },
+                  ...proveedores.map((p) => ({ valor: p.id_proveedor, texto: p.nombre_comercial })),
+                ]}
+              />
+              <Campo
+                etiqueta="Tipo de comprobante"
+                id="tipo-comprobante"
+                tipo="select"
+                value={form.tipo_comprobante}
+                onChange={cambiar('tipo_comprobante')}
+                opciones={[
+                  { valor: 'Factura (CFDI)', texto: 'Factura (CFDI)' },
+                  { valor: 'Ticket', texto: 'Ticket' },
+                  { valor: 'Remisión', texto: 'Remisión' },
+                ]}
+              />
+              <Campo etiqueta="Folio" id="folio" value={form.folio} onChange={cambiar('folio')} />
+              <Campo
+                etiqueta="UUID (opcional)"
+                id="uuid-cfdi"
+                ayuda="Debe contener 36 caracteres."
+                value={form.uuid_cfdi}
+                onChange={cambiar('uuid_cfdi')}
+              />
+              <Campo
+                etiqueta="Fecha de emisión"
+                id="fecha-emision"
+                tipo="date"
+                value={form.fecha_emision}
+                onChange={cambiar('fecha_emision')}
+              />
+              <Campo
+                etiqueta="Fecha de entrega"
+                id="fecha-entrega"
+                tipo="date"
+                value={form.fecha_entrega}
+                onChange={cambiar('fecha_entrega')}
+              />
+              <Campo
+                etiqueta="Método de pago (opcional)"
+                id="metodo-pago"
+                value={form.metodo_pago}
+                onChange={cambiar('metodo_pago')}
+              />
+              <Campo
+                etiqueta="Ubicación del original físico (opcional)"
+                id="ubicacion-original"
+                value={form.ubicacion_original_fisico}
+                onChange={cambiar('ubicacion_original_fisico')}
+              />
+              <Campo
+                etiqueta="Observaciones (opcional)"
+                id="observaciones"
+                tipo="textarea"
+                value={form.observaciones}
+                onChange={cambiar('observaciones')}
+              />
+              <Campo
+                etiqueta="Notas (opcional)"
+                id="notas"
+                tipo="textarea"
+                value={form.notas}
+                onChange={cambiar('notas')}
+              />
+            </div>
+          </section>
+
+          <section className={styles.panel}>
+            <div className={styles.cabeceraDetalle}>
+              <div>
+                <h2 className={styles.tituloPanel}>Insumos recibidos</h2>
+                <p className={styles.textoSuave}>Agrega los productos y cantidades de esta entrada.</p>
+              </div>
+              <Btn_secundario tipo="secundario" onClick={() => setLineas([...lineas, nuevaLinea()])}>
+                + Agregar insumo
+              </Btn_secundario>
+            </div>
+
+            <div className={styles.lista}>
+              {lineas.map((l, indice) => (
+                <div className={styles.tarjeta} key={l.uid}>
+                  <div className={styles.cabeceraTarjeta}>
+                    <h3 className={styles.tituloTarjeta}>Insumo {indice + 1}</h3>
+                    <span className={styles.textoSuave}>
+                      Subtotal: ${((Number(l.cantidad) || 0) * (Number(l.costo_unitario) || 0)).toFixed(2)}
+                    </span>
+                  </div>
+                  <div className={styles.cuadricula}>
+                    <Campo
+                      etiqueta="Insumo"
+                      id={`insumo-${l.uid}`}
+                      tipo="select"
+                      value={l.id_insumo}
+                      onChange={(e) => cambiarLinea(l.uid, 'id_insumo', e.target.value)}
+                      opciones={[
+                        { valor: '', texto: 'Elige un insumo' },
+                        ...insumos.map((i) => ({ valor: i.id_insumo, texto: i.nombre })),
+                      ]}
+                    />
+                    <Campo
+                      etiqueta="Cantidad"
+                      id={`cantidad-${l.uid}`}
+                      tipo="number"
+                      min="1"
+                      value={l.cantidad}
+                      onChange={(e) => cambiarLinea(l.uid, 'cantidad', e.target.value)}
+                    />
+                    <Campo
+                      etiqueta="Costo unitario"
+                      id={`costo-${l.uid}`}
+                      tipo="number"
+                      min="0"
+                      step="0.01"
+                      value={l.costo_unitario}
+                      onChange={(e) => cambiarLinea(l.uid, 'costo_unitario', e.target.value)}
+                    />
+                  </div>
+                  {lineas.length > 1 && (
+                    <div className={styles.botones}>
+                      <Btn_secundario tipo="secundario" onClick={() => quitarLinea(l.uid)}>
+                        Quitar insumo
+                      </Btn_secundario>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <div className={styles.fila}>
+            <TarjetaResumen
+              numero={`$${totalLineas.toFixed(2)}`}
+              texto="Total calculado de las líneas"
+            />
+            <div className={styles.panel}>
+              <Campo
+                etiqueta="Total del comprobante (opcional)"
+                id="monto-total"
+                tipo="number"
+                min="0"
+                step="0.01"
+                ayuda="Si lo dejas vacío, se utilizará el total de las líneas."
+                value={form.monto_total}
+                onChange={cambiar('monto_total')}
+              />
+            </div>
+          </div>
+
+          {error && <p className={styles.aviso} role="alert">{error}</p>}
+
+          <div className={styles.botones}>
+            <Btn_secundario tipo="secundario" onClick={() => navigate('/entradas')}>
+              Cancelar
+            </Btn_secundario>
+            <Btn_agregar disabled={guardando} onClick={guardar}>
+              {guardando ? 'Guardando...' : 'Guardar entrada'}
+            </Btn_agregar>
+          </div>
         </div>
-      ))}
-      <Btn_agregar onClick={() => setLineas([...lineas, nuevaLinea()])}>+ Agregar insumo</Btn_agregar>
 
-      <p>Total de las líneas: <b>${totalLineas.toFixed(2)}</b></p>
-      <input type="number" min="0" step="0.01" placeholder="Total del comprobante (si lo dejas vacío, se usa el de las líneas)"
-        value={form.monto_total} onChange={cambiar('monto_total')} />
-
-      {error && <p role="alert">{error}</p>}
-
-      <Btn_agregar onClick={() => navigate('/entradas')}>Cancelar</Btn_agregar>
-      <Btn_agregar disabled={guardando} onClick={guardar}>
-        {guardando ? 'Guardando...' : 'Guardar entrada'}
-      </Btn_agregar>
     </>
   )
 }

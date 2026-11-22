@@ -7,6 +7,7 @@ import { Fondo_tabla } from '../componentes/Sections'
 import { TablaDatos } from '../componentes/tabla_insumos'
 import { api } from '../../api'
 import { useAuth } from '../../auth/AuthContext'
+import styles from '../componentes/Sections.module.css'
 
 
 const dinero = (valor) => 
@@ -41,6 +42,7 @@ export default function Entradas() {
   const [busqueda, setBusqueda] = useState('')
   const [pagina, setPagina] = useState(1)
   const [orden, setOrden] = useState('')
+  const [confirmacion, setConfirmacion] = useState(null)
 
 
   const filtrosConEstado = filtros.map((f) => ({
@@ -75,7 +77,6 @@ export default function Entradas() {
   }, [])
 
   async function validar(entrada) {
-    if (!window.confirm(`¿Validar la entrada ${entrada.folio}? Esto suma las existencias al inventario.`)) return
     setError('')
     try {
       await api(`/entradas/${entrada.id}/validar`, { method: 'POST' })
@@ -86,7 +87,6 @@ export default function Entradas() {
   }
 
   async function cancelar(entrada) {
-    if (!window.confirm(`¿Cancelar la entrada ${entrada.folio}? Se eliminará junto con su comprobante. No afecta el inventario.`)) return
     setError('')
     try {
       await api(`/entradas/${entrada.id}/cancelar`, { method: 'POST' })
@@ -94,6 +94,13 @@ export default function Entradas() {
     } catch (err) {
       setError(err.message)         // 409, 403... el mensaje del backend
     }
+  }
+
+  async function confirmarAccion() {
+    const seleccion = confirmacion
+    setConfirmacion(null)
+    if (seleccion?.accion === 'validar') await validar(seleccion.entrada)
+    if (seleccion?.accion === 'cancelar') await cancelar(seleccion.entrada)
   }
 
   const termino = busqueda.trim().toLowerCase()
@@ -144,11 +151,11 @@ export default function Entradas() {
         <>
           <Btn_agregar tipo="secundario" onClick={() => navigate(`${entrada.id}`)}>Ver</Btn_agregar>
           {entrada.estado === 'Pendiente' && puedeValidar && (
-            <Btn_agregar onClick={() => validar(entrada)}>Validar</Btn_agregar>
+            <Btn_agregar onClick={() => setConfirmacion({ accion: 'validar', entrada })}>Validar</Btn_agregar>
           )}
 
           {entrada.estado === 'Pendiente' && puedeCancelar && (
-            <Btn_secundario onClick={() => cancelar(entrada)}>Cancelar</Btn_secundario>
+            <Btn_secundario onClick={() => setConfirmacion({ accion: 'cancelar', entrada })}>Cancelar</Btn_secundario>
           )}
         </>
       ),
@@ -184,6 +191,43 @@ export default function Entradas() {
           />
         )}
       </Fondo_tabla>
+      {confirmacion && (
+        <div className={styles.fondo} onClick={() => setConfirmacion(null)}>
+          <div
+            className={styles.caja}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="confirmacion-titulo"
+            aria-describedby="confirmacion-mensaje"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {confirmacion.accion === 'validar' ? (
+              <h2 id="confirmacion-titulo" className={styles.confirmacionTitulo_A}>
+                Validar entrada
+              </h2>
+            ) : (
+              <h2 id="confirmacion-titulo" className={styles.confirmacionTitulo_B}>
+                Cancelar entrada
+              </h2>
+            )}
+            <p id="confirmacion-mensaje" className={styles.confirmacionMensaje}>
+              {confirmacion.accion === 'validar'
+                ? `¿Validar la entrada ${confirmacion.entrada.folio}? Esto suma las existencias al inventario.`
+                : `¿Cancelar la entrada ${confirmacion.entrada.folio}? Se eliminará junto con su comprobante. No afecta el inventario.`}
+            </p>
+            <div className={styles.confirmacionAcciones}>
+              <Btn_secundario tipo="secundario" onClick={() => setConfirmacion(null)}>
+                Volver
+              </Btn_secundario>
+              {confirmacion.accion === 'validar' ? (
+                <Btn_agregar onClick={confirmarAccion}>Sí, validar</Btn_agregar>
+              ) : (
+                <Btn_secundario onClick={confirmarAccion}>Sí, cancelar</Btn_secundario>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }

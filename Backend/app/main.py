@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.routers import categorias
 from app.dependencias import get_db
-from app.routers import auth, categorias, unidades, provedores, insumos, entradas
+from app.routers import auth, categorias, unidades, provedores, insumos, entradas, solicitudes
 
 app = FastAPI(title="SICIC Insumos")
 
@@ -24,6 +24,7 @@ app.include_router(unidades.router)
 app.include_router(provedores.router)
 app.include_router(insumos.router)
 app.include_router(entradas.router)
+app.include_router(solicitudes.router)
 
 @app.get("/salud")
 def salud():

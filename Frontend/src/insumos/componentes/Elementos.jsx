@@ -219,7 +219,7 @@ export function AccionesFila({ acciones = [] }) {
         <button
           key={a.icono}
           type="button"
-          className={`${styles.botonAccion} ${a.peligro ? styles.botonPeligro : ''}`}
+          className={a.peligro ? styles.botonAccion_B : styles.botonAccion_A}
           aria-label={a.etiqueta}
           title={a.etiqueta}
           onClick={a.onClick}

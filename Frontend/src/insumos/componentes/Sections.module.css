@@ -62,7 +62,66 @@
 
 .barra {
   display: flex;
-  align-items: center;   /* alinea verticalmente */
+  align-items: center;  
   gap: 12px;
   flex-wrap: wrap;       /* en pantallas angostas, baja a la siguiente línea */
+}
+
+.fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+}
+
+.caja {
+  background: #0b1730;
+  border: 1px solid #1e3a6e;
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.entrada {
+  width: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.confirmacionTitulo_A {
+  margin: 0;
+  color: #18df18;
+}
+
+.confirmacionTitulo_B {
+  margin: 0;
+  color: #df1818;
+}
+
+.confirmacionTexto {
+  margin: 0;
+  color: #df1818;
+}
+
+.confirmacionMensaje {
+  margin: 0;
+  color: #99a7b9;
+  line-height: 1.5;
+}
+
+.confirmacionAcciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
 }

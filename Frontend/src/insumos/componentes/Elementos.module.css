@@ -196,13 +196,26 @@ textarea.control {
   display: flex;
   gap: 8px;
 }
-.botonAccion {
+.botonAccion_A {
   width: 44px;
   height: 44px;
   border: 0;
   border-radius: 10px;
   background: #123a73;
   color: #8cc4ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.botonAccion_B {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #123a73;
+  color: #e70b0b;
   display: flex;
   align-items: center;
   justify-content: center;

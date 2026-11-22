@@ -18,6 +18,7 @@ export async function api(ruta, opciones = {}) {
     throw new Error("Sesión expirada");
   }
 
+  const datos = await res.json().catch(() => null);
   if (!res.ok) {
     const detalle = datos?.detail
     const mensaje = Array.isArray(detalle)
@@ -25,10 +26,5 @@ export async function api(ruta, opciones = {}) {
       : detalle
     throw new Error(mensaje || 'Error del servidor')
   }
-
-
-
-  const datos = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(datos?.detail || "Error del servidor");
   return datos;
 }

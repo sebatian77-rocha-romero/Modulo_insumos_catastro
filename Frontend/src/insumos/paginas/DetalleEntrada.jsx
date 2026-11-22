@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api'
 import { useAuth } from '../../auth/AuthContext'
 import { Btn_agregar, Btn_secundario } from '../componentes/Elementos'
+import styles from '../componentes/Sections.module.css'
 
 export default function DetalleEntrada() {
   const { id } = useParams()        // el :id de la URL
@@ -12,6 +13,7 @@ export default function DetalleEntrada() {
   const { usuario } = useAuth()
   const puedeActuar = ['administrador', 'administrativo'].includes(usuario?.rol)
   const [errorAccion, setErrorAccion] = useState('')
+  const [confirmacion, setConfirmacion] = useState(null)
 
   async function cargar() {
     try {
@@ -24,7 +26,6 @@ export default function DetalleEntrada() {
   useEffect(() => { cargar() }, [id])
 
   async function validar() {
-    if (!window.confirm('¿Validar esta entrada? Esto suma las existencias al inventario.')) return
     setErrorAccion('')
     try {
       await api(`/entradas/${id}/validar`, { method: 'POST' })
@@ -35,7 +36,6 @@ export default function DetalleEntrada() {
   }
 
   async function cancelar() {
-    if (!window.confirm('¿Cancelar esta entrada pendiente? Se eliminará junto con su comprobante.')) return
     setErrorAccion('')
     try {
       await api(`/entradas/${id}/cancelar`, { method: 'POST' })
@@ -43,6 +43,13 @@ export default function DetalleEntrada() {
     } catch (err) {
       setErrorAccion(err.message)
     }
+  }
+
+  async function confirmarAccion() {
+    const accion = confirmacion
+    setConfirmacion(null)
+    if (accion === 'validar') await validar()
+    if (accion === 'cancelar') await cancelar()
   }
 
   if (error) return <p role="alert">{error}</p>
@@ -61,8 +68,8 @@ export default function DetalleEntrada() {
       <p>Estado: {entrada.validacion ? 'Validada' : 'Pendiente'}</p>
       {!entrada.validacion && puedeActuar && (
         <>
-          <Btn_agregar onClick={validar}>Validar</Btn_agregar>
-          <Btn_secundario onClick={cancelar}>Cancelar entrada</Btn_secundario>
+          <Btn_agregar onClick={() => setConfirmacion('validar')}>Validar</Btn_agregar>
+          <Btn_secundario onClick={() => setConfirmacion('cancelar')}>Cancelar entrada</Btn_secundario>
         </>
       )}
       {errorAccion && <p role="alert">{errorAccion}</p>}
@@ -84,6 +91,37 @@ export default function DetalleEntrada() {
           ))}
         </tbody>
       </table>
+      {confirmacion && (
+        <div className={styles.fondo} onClick={() => setConfirmacion(null)}>
+          <div
+            className={styles.caja}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="confirmacion-titulo"
+            aria-describedby="confirmacion-mensaje"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="confirmacion-titulo" className={styles.confirmacionTitulo}>
+              {confirmacion === 'validar' ? 'Validar entrada' : 'Cancelar entrada'}
+            </h2>
+            <p id="confirmacion-mensaje" className={styles.confirmacionMensaje}>
+              {confirmacion === 'validar'
+                ? '¿Validar esta entrada? Esto suma las existencias al inventario.'
+                : '¿Cancelar esta entrada pendiente? Se eliminará junto con su comprobante.'}
+            </p>
+            <div className={styles.confirmacionAcciones}>
+              <Btn_secundario tipo="secundario" onClick={() => setConfirmacion(null)}>
+                Volver
+              </Btn_secundario>
+              {confirmacion === 'validar' ? (
+                <Btn_agregar onClick={confirmarAccion}>Sí, validar</Btn_agregar>
+              ) : (
+                <Btn_secundario onClick={confirmarAccion}>Sí, cancelar entrada</Btn_secundario>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
