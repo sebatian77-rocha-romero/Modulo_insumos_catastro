@@ -1,0 +1,11 @@
+# Copia este archivo como "docker-compose.override.yml" para abrir la base de
+# datos a ESTE equipo (solo localhost) y poder consultarla con DBeaver, pgAdmin, etc.
+# Aplica el cambio con: docker compose up -d
+# Bórralo (y vuelve a ejecutar "docker compose up -d") cuando termines.
+#
+# 5433 es el puerto de ESTE equipo; no es el de ningún PostgreSQL que ya tengas.
+# Para cambiarlo, define DB_PUERTO_LOCAL en el .env.
+services:
+  db:
+    ports:
+      - "127.0.0.1:${DB_PUERTO_LOCAL:-5433}:5432"
