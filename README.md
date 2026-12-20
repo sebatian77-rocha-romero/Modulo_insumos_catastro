@@ -302,3 +302,4 @@ docker-compose.override.yml.example   Ejemplo para abrir la base de datos a este
 - La autorización de una solicitud es total (se aprueba o se rechaza completa); la entrega sí puede ser parcial.
 - Los cambios en insumos, categorías, departamentos y proveedores no se registran en la bitácora.
 - No hay pantalla de recuperación de contraseña: la restablece un administrador desde Usuarios.
+- Falto implementar la lectura de comprobantes o tickets para el llenado automatico.
