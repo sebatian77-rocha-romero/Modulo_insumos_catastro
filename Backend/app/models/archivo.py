@@ -18,10 +18,10 @@ class Archivo(Base):
     hash_sha256: Mapped[str] = mapped_column(String(64))
     fecha_subida: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     __table_args__ = (
-    CheckConstraint(
-        "(id_comprobante IS NOT NULL)::int + (id_solicitud IS NOT NULL)::int = 1",
-        name="ck_archivo_un_origen",
-    ),
+        CheckConstraint(
+            "(id_comprobante IS NOT NULL)::int + (id_solicitud IS NOT NULL)::int = 1",
+            name="ck_archivo_un_origen",
+        ),
 )
 
 

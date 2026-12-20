@@ -25,3 +25,5 @@ def Leer_token(token: str) -> dict | None:
         return None
 
 
+def hashear_contrasena(plana: str) -> str:
+    return password_hash.hash(plana) 

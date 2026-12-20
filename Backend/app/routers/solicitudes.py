@@ -6,13 +6,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.dependencias import get_db, usuario_actual
-from app.models.solicitud import Solicitud
+from app.models.solicitudes import Solicitud
 from app.models.detalle_solicitud import DetalleSolicitud
 from app.models.usuario import Usuario
 from app.models.departamento import Departamento
 from app.models.rol import Rol
 from app.models.insumo import Insumo
-from app.models.movimiento import Movimiento
+from app.models.movimientos import Movimiento
 from app.models.bitacora import Bitacora
 from app.schemas.solicitud import (
     Crear_Solicitud, Rechazar_Solicitud, Entregar_Solicitud,
@@ -23,7 +23,7 @@ router = APIRouter(prefix="/solicitudes", tags=["solicitudes"],
                    dependencies=[Depends(usuario_actual)])
 
 # ajusta a los nombres reales de la tabla roles
-ROLES_CREAN = ("supervisor", "jefe", "administrador")
+ROLES_CREAN = ("supervisor", "administrador", "administrativo")
 ROLES_GESTIONAN = ("administrador", "administrativo")   # autoriza, rechaza, entrega
 
 
@@ -49,13 +49,13 @@ def bitacora(db, usuario, request, accion, id_reg, anterior=None, nuevo=None):
 
 
 def obtener(db: Session, id_solicitud: int) -> Solicitud:
-    sol = db.get(Solicitud, id_solicitud)
-    if not sol:
+    solicitud = db.get(Solicitud, id_solicitud, with_for_update=True)
+    if not solicitud :
         raise HTTPException(404, "Solicitud no encontrada")
-    return sol
+    return solicitud
 
 
-# /// crear ///
+# crear
 @router.post("", status_code=201)
 def crear_solicitud(datos: Crear_Solicitud, request: Request,
                     db: Session = Depends(get_db), usuario: Usuario = Depends(usuario_actual)):
@@ -93,7 +93,7 @@ def crear_solicitud(datos: Crear_Solicitud, request: Request,
     return {"id_solicitud": sol.id_solicitud, "estado": sol.estado}
 
 
-# /// listar ///
+# listar
 @router.get("", response_model=Pagina_Solicitud)
 def listar_solicitudes(
     estado: str | None = None,
@@ -140,7 +140,7 @@ def listar_solicitudes(
     return {"items": items, "total": total}
 
 
-# /// detalle ///
+#detalle
 @router.get("/{id_solicitud}", response_model=Salida_Detalle_Solicitud)
 def detalle_solicitud(id_solicitud: int, db: Session = Depends(get_db),
                       usuario: Usuario = Depends(usuario_actual)):
@@ -177,7 +177,7 @@ def detalle_solicitud(id_solicitud: int, db: Session = Depends(get_db),
     }
 
 
-# /// autorizar ///
+#autorizar
 @router.post("/{id_solicitud}/autorizar")
 def autorizar_solicitud(id_solicitud: int, request: Request,
                         db: Session = Depends(get_db), usuario: Usuario = Depends(usuario_actual)):
@@ -196,7 +196,7 @@ def autorizar_solicitud(id_solicitud: int, request: Request,
     return {"id_solicitud": sol.id_solicitud, "estado": sol.estado}
 
 
-# /// rechazar ///
+#rechazar
 @router.post("/{id_solicitud}/rechazar")
 def rechazar_solicitud(id_solicitud: int, datos: Rechazar_Solicitud, request: Request,
                        db: Session = Depends(get_db), usuario: Usuario = Depends(usuario_actual)):
@@ -215,7 +215,7 @@ def rechazar_solicitud(id_solicitud: int, datos: Rechazar_Solicitud, request: Re
     return {"id_solicitud": sol.id_solicitud, "estado": sol.estado}
 
 
-# /// entregar (total o parcial) ///
+#entregar (total o parcial)
 @router.post("/{id_solicitud}/entregar")
 def entregar_solicitud(id_solicitud: int, request: Request,
                        datos: Entregar_Solicitud | None = None,

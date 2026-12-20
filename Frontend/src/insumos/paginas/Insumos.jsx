@@ -3,6 +3,8 @@ import Icono from '../componentes/Icono'
 import { SectionHeader_2, Fondo_tabla } from '../componentes/Sections'
 import { TablaDatos, BarraBusqueda } from '../componentes/tabla_insumos'
 import { Paginacion } from '../componentes/Paginacion'
+import { TemaSwitch } from '../componentes/Elementos'
+import MenuUsuario from '../componentes/MenuUsuario'
 import { api } from '../../api'
 
 import { useState, useEffect } from 'react'
@@ -21,40 +23,50 @@ const columnas = [
 
 export default function Insumos() {
   const [insumos, setInsumos] = useState([])
+  const [total, setTotal] = useState(0)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   const [pagina, setPagina] = useState(1)
   const [busqueda, setBusqueda] = useState('')
 
+  useEffect(() => {
+    let vigente = true
+    const params = new URLSearchParams({
+      limit: String(POR_PAGINA),
+      offset: String((pagina - 1) * POR_PAGINA),
+    })
+    if (busqueda.trim()) params.set('q', busqueda.trim())
 
     async function cargar() {
-    try {
-      const datos = await api('/insumos?por_pagina=100')
-      setInsumos(datos.items.map((i) => ({
-        id: i.id_insumo,
-        codigo: i.codigo || '—',
-        nombre: i.nombre,
-        existencia: i.existencia_actual,
-        minimo: i.stock_minimo,
-        ubicacion: i.ubicacion_actual || '—',
-        bajo: i.existencia_actual <= i.stock_minimo,
-        activo: i.activo,
-      })))
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setCargando(false)
+      setCargando(true)
+      setError('')
+      try {
+        const datos = await api(`/insumos?${params}`)
+        if (!vigente) return
+        setInsumos(datos.items.map((i) => ({
+          id: i.id_insumo,
+          codigo: i.codigo || '—',
+          nombre: i.nombre,
+          existencia: i.existencia_actual,
+          minimo: i.stock_minimo,
+          ubicacion: i.ubicacion_actual || '—',
+          bajo: i.existencia_actual <= i.stock_minimo,
+          activo: i.activo,
+        })))
+        setTotal(datos.total)
+      } catch (err) {
+        if (!vigente) return
+        setInsumos([])
+        setTotal(0)
+        setError(err.message)
+      } finally {
+        if (vigente) setCargando(false)
+      }
     }
-  }
 
-  useEffect(() => {
     cargar()
-  }, [])
-
-  const filtrados = insumos.filter((i) =>
-    i.nombre.toLowerCase().includes(busqueda.trim().toLowerCase())
-  )
-  const visibles = filtrados.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
+    return () => { vigente = false }
+  }, [pagina, busqueda])
 
   const buscar = (texto) => {
     setBusqueda(texto)
@@ -64,13 +76,8 @@ export default function Insumos() {
   return (
     <>
       <div className={styles.topBar}>
-        <button type="button" className={styles.botonIcono} aria-label="Notificaciones">
-          <Icono nombre="notificacion" size={19} />
-        </button>
-        <div className={styles.usuario}>
-          <span className={styles.avatar}><Icono nombre="usuario" size={17} /></span>
-          <span>Usuario</span>
-        </div>
+        <TemaSwitch />
+        <MenuUsuario />
       </div>
 
       <SectionHeader_2 className={styles.encabezado}>
@@ -83,7 +90,7 @@ export default function Insumos() {
         {error && <p role="alert">{error}</p>}
         <TablaDatos
           columnas={columnas}
-          items={visibles}
+          items={insumos}
           cargando={cargando}
           vacio="No hay insumos registrados"
         />
@@ -91,7 +98,7 @@ export default function Insumos() {
           <Paginacion
             pagina={pagina}
             porPagina={POR_PAGINA}
-            total={filtrados.length}
+            total={total}
             onCambiar={setPagina}
             etiqueta="insumos"
           />

@@ -46,7 +46,7 @@ def listar(
         consulta = consulta.where(Insumo.existencia_actual <= Insumo.stock_minimo)
 
     total = db.scalar(select(func.count()).select_from(consulta.subquery()))
-    items = db.scalars(consulta.order_by(Insumo.nombre).limit(limit).offset(offset)).all()
+    items = db.scalars(consulta.order_by(Insumo.nombre, Insumo.id_insumo).limit(limit).offset(offset)).all()
 
     return {"items": items, "total": total}
 @router.get("/{id_insumo}", response_model=Salida_Insumo)

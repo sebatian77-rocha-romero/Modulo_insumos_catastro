@@ -2,11 +2,280 @@
   --fondo: #061a32;
   --panel: #09213d;
   --borde: #183a5d;
+  --fondo-panel: #0b1a33;
   min-height: 100vh;
   color: #eaf3ff;
   background:
     radial-gradient(ellipse at 80% 0%, rgba(18, 65, 125, 0.2), transparent 45%),
     var(--fondo);
+}
+
+:global([data-tema='claro']) {
+  --fondo: #ffffff;
+  --panel: #ffffff;
+  --borde: #cbd8e8;
+  --fondo-panel: #ffffff;
+  color: #23344b;
+  background: #ffffff;
+}
+
+:global([data-tema='claro']) :global([class*='panel']:not(h1):not(h2):not(h3)),
+:global([data-tema='claro']) :global([class*='resumen']),
+:global([data-tema='claro']) :global([class*='_card_']),
+:global([data-tema='claro']) :global([class*='_tarjeta_']) {
+  border-color: #d3deeb;
+  background: #ffffff;
+  color: #26374d;
+  box-shadow: 0 3px 12px rgba(39, 68, 105, 0.07);
+}
+
+:global([data-tema='claro']) :global([class*='encabezado']) {
+  border-color: #d4dfed;
+  background: linear-gradient(110deg, #e6f0fc, #dceafa);
+}
+
+:global([data-tema='claro']) :global([class*='titulo']),
+:global([data-tema='claro']) :global([class*='numero']),
+:global([data-tema='claro']) :global([class*='_content_']) {
+  color: #20334c;
+}
+
+:global([data-tema='claro']) :global([class*='subtitulo']),
+:global([data-tema='claro']) :global([class*='textoResumen']),
+:global([data-tema='claro']) :global([class*='textoSuave']),
+:global([data-tema='claro']) :global([class*='descripcion']) {
+  color: #5c6e84;
+}
+
+:global([data-tema='claro']) :global([class*='section_list']),
+:global([data-tema='claro']) :global([class*='fondo_tabla']),
+:global([data-tema='claro']) :global([class*='_lista_']) {
+  border-color: #d3deeb;
+  background: #ffffff;
+  color: #26374d;
+}
+
+:global([data-tema='claro']) :global([class*='enlace']) {
+  border-color: #e3eaf2;
+  color: #334860;
+}
+
+:global([data-tema='claro']) :global([class*='topBar']) {
+  color: #334860;
+}
+
+:global([data-tema='claro']) :global([class*='usuario']) {
+  color: #334860;
+}
+
+:global([data-tema='claro']) :global([class*='tabla']) {
+  border-color: #d3deeb;
+  background: #ffffff;
+}
+
+:global([data-tema='claro']) table {
+  color: #26374d;
+}
+
+:global([data-tema='claro']) th {
+  border-color: #d3deeb;
+  background: #eaf1f8;
+  color: #344960;
+}
+
+:global([data-tema='claro']) td,
+:global([data-tema='claro']) tr {
+  border-color: #e0e7f0;
+  color: #334860;
+}
+
+:global([data-tema='claro']) :global([class*='_cuerpo_']) {
+  background: #ffffff;
+}
+
+:global([data-tema='claro']) input,
+:global([data-tema='claro']) select,
+:global([data-tema='claro']) textarea {
+  border-color: #bdcbdc;
+  background-color: #ffffff;
+  color: #23344b;
+}
+
+:global([data-tema='claro']) input::placeholder,
+:global([data-tema='claro']) textarea::placeholder {
+  color: #718198;
+}
+
+:global([data-tema='claro']) :global([class*='graficaPastel']) {
+  border-color: #d3deeb;
+  background: #f8fbff;
+}
+
+:global([data-tema='claro']) :global([class*='pastel']) {
+  border-color: #e5edf6;
+}
+
+:global([data-tema='claro']) :global([class*='itemLeyenda']) {
+  color: #334860;
+}
+
+:global([data-tema='claro']) :global([class*='etiquetaLeyenda']) {
+  color: #5c6e84;
+}
+
+:global([data-tema='claro']) :global([class*='caja']) {
+  border-color: #d3deeb;
+  background: #ffffff;
+  color: #26374d;
+}
+
+:global([data-tema='claro']) :global([class*='solicitud']),
+:global([data-tema='claro']) :global([class*='datoEntrada']),
+:global([data-tema='claro']) :global([class*='totalEntrada']),
+:global([data-tema='claro']) :global([class*='aviso']),
+:global([data-tema='claro']) :global([class*='section_list']),
+:global([data-tema='claro']) :global([class*='fondo_tabla']),
+:global([data-tema='claro']) :global([class*='graficaPastel']),
+:global([data-tema='claro']) :global([class*='itemCola']),
+:global([data-tema='claro']) :global([class*='caja']) {
+  border-color: #d3deeb;
+  background-color: #ffffff;
+  color: #26374d;
+}
+
+:global([data-tema='claro']) :global([class*='solFolio']),
+:global([data-tema='claro']) :global([class*='solDetalle']),
+:global([data-tema='claro']) :global([class*='etiquetaCampo']),
+:global([data-tema='claro']) :global([class*='ayuda']),
+:global([data-tema='claro']) :global([class*='pastelVacio']),
+:global([data-tema='claro']) :global([class*='mensaje']),
+:global([data-tema='claro']) :global([class*='contenedor']) {
+  color: #52657d;
+}
+
+:global([data-tema='claro']) :global([class*='fila_cabecera']) {
+  border-color: #d3deeb;
+  background-color: #eaf1f8;
+  color: #344960;
+}
+
+:global([data-tema='claro']) :global([class*='cabecera']) {
+  color: #344960;
+}
+
+:global([data-tema='claro']) :global([class*='barra_busqueda']),
+:global([data-tema='claro']) :global([class*='fechaEntrada']) {
+  background-color: #f1f5fa;
+}
+
+:global([data-tema='claro']) :global([class*='categoria']) {
+  background-color: #f1f5fa;
+  color: #334860;
+}
+
+:global([data-tema='claro']) :global([class*='categoriaActiva']),
+:global([data-tema='claro']) :global([class*='itemColaActivo']) {
+  border-color: #8bb9e8;
+  background-color: #dceafa;
+  color: #20334c;
+}
+
+:global([data-tema='claro']) :global([class*='itemCola']) {
+  border-color: #d3deeb;
+  background-color: #ffffff;
+  color: #334860;
+}
+
+:global([data-tema='claro']) :global([class*='itemColaActivo']) {
+  background-color: #dceafa;
+}
+
+:global([data-tema='claro']) :global([class*='botonAccion_A']) {
+  background-color: #e6f0fc;
+  color: #145da0;
+}
+
+:global([data-tema='claro']) :global([class*='botonAccion_B']) {
+  background-color: #fce8eb;
+  color: #b4233c;
+}
+
+:global([data-tema='claro']) :global([class*='boton_secundario']) {
+  border-color: #9ab5d2;
+  color: #315a82;
+}
+
+:global([data-tema='claro']) :global([class*='errorDetalle']) {
+  border-color: #e4a4ac;
+  background-color: #fff0f1;
+  color: #9f2636;
+}
+
+:global([data-tema='claro']) :global(input),
+:global([data-tema='claro']) :global(select),
+:global([data-tema='claro']) :global(textarea) {
+  border-color: #bdcbdc;
+  background-color: #ffffff;
+  color: #23344b;
+}
+
+:global([data-tema='claro']) :global(input[class]),
+:global([data-tema='claro']) :global(select[class]),
+:global([data-tema='claro']) :global(textarea[class]) {
+  border-color: #bdcbdc;
+  background-color: #ffffff;
+  color: #23344b;
+}
+
+:global([data-tema='claro']) :global(select[class]) :global(option) {
+  background-color: #ffffff;
+  color: #23344b;
+}
+
+:global([data-tema='claro']) :global([class*='lista']) {
+  border-color: #d3deeb;
+  background-color: #ffffff;
+}
+
+:global([data-tema='claro']) :global([class*='enlace']) {
+  border-color: #e3eaf2;
+  color: #334860;
+}
+
+:global([data-tema='claro']) :global([class*='menuUsuario']),
+:global([data-tema='claro']) :global([class*='menu']) {
+  --fondo-panel: #ffffff;
+}
+
+:global([data-tema='claro']) :global([class*='boton']):hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+:global([data-tema='claro']) :global([class*='paginas']) :global([class*='boton']):not([class*='activo']) {
+  background-color: #e6f0fc;
+  color: #315a82;
+}
+
+:global([data-tema='claro']) :global([class*='paginas']) :global([class*='activo']) {
+  background-color: #1a67c9;
+  color: #ffffff;
+}
+
+:global([data-tema='claro']) :global([class*='paginas']) :global([class*='boton']):hover:not(:disabled):not([class*='activo']) {
+  background-color: #d6e8fa;
+}
+
+:global([data-tema='claro']) :global([class*='boton_secundario']):hover {
+  background-color: #eaf1f8;
+}
+
+:global([data-tema='claro']) :global([class*='enlace']):hover {
+  background-color: #eaf1f8;
+}
+
+:global([data-tema='claro']) :global([class*='categoria']):hover:not([class*='categoriaActiva']),
+:global([data-tema='claro']) :global([class*='itemCola']):hover {
+  background-color: #eaf1f8;
 }
 
 .pagina {
@@ -17,6 +286,15 @@
   gap: 16px;
   margin-left: 0;
   padding: 16px 28px 30px;
+  transition: margin-left 0.35s ease-in-out;
+}
+
+@media (min-width: 681px) {
+  .paginaMenuAbierto { margin-left: 260px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagina { transition-duration: 0.01ms; }
 }
 
 .topBar {
@@ -143,6 +421,65 @@
 
 .panel p { margin: 0; }
 
+.rejillaInicio {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+  align-items: stretch;
+  gap: 16px;
+  min-width: 0;
+}
+
+.rejillaInicio {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+  align-items: start;             /* antes: stretch. Cada panel mide lo que necesita su contenido */
+  gap: 16px;
+  min-width: 0;
+}
+
+.panelInicio {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;                  
+  height: auto;                  
+  box-sizing: border-box;
+  padding-bottom: 24px;
+  overflow: hidden;
+}
+
+.tablaInicio {
+  flex: 0 1 auto;                 
+  min-height: 0;
+  max-height: 348px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+
+.tablaInicio table {
+  width: 100%;
+  min-width: 0;            
+  table-layout: auto;
+}
+
+.tablaInicio th,
+.tablaInicio td {
+  padding: 10px 8px;
+  white-space: nowrap;
+}
+
+.tablaInicio td:first-child,
+.tablaInicio th:first-child {
+  max-width: 160px;        /* la primera columna (nombre del insumo) es la que se recorta con "…" */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1100px) {
+  .rejillaInicio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 680px) {
   .pagina { gap: 12px; padding: 62px 14px 22px; }
   .topBar { position: absolute; top: 10px; right: 14px; }
@@ -152,4 +489,65 @@
   .tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .paneles { grid-template-columns: 1fr; gap: 12px; }
   .panel { min-height: 140px; }
+  .rejillaInicio {
+    grid-template-columns: 1fr;
+  }
+  .panelInicio {
+    height: auto;
+  }
+}
+
+.kpi {
+  --acento: #60a5fa;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.kpi_azul    { --acento: #60a5fa; }
+.kpi_verde   { --acento: #34d399; }
+.kpi_naranja { --acento: #fbbf24; }
+.kpi_rojo    { --acento: #f87171; }
+
+.kpiCabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kpiTexto {
+  font-size: 0px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+}
+
+.kpiIcono {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  color: var(--acento);
+  background: color-mix(in srgb, var(--acento) 18%, transparent);
+  flex-shrink: 0;
+}
+
+.kpiNumero {
+  color: var(--acento);
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.kpiDetalle {
+  font-size: 17px;
+  opacity: 0.7;
+}
+
+@media (max-width: 680px) {
+  .kpiNumero { font-size: 2rem; }
+  .kpiIcono { width: 34px; height: 34px; }
 }

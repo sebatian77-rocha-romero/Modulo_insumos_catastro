@@ -5,7 +5,7 @@ import { Btn_agregar, Btn_secundario, BarraFiltros, Estado } from '../componente
 import { Paginacion } from '../componentes/Paginacion'
 import { Fondo_tabla } from '../componentes/Sections'
 import { TablaDatos } from '../componentes/tabla_insumos'
-import { api } from '../../api'
+import { api, cargarTodos } from '../../api'
 import { useAuth } from '../../auth/AuthContext'
 import styles from '../componentes/Sections.module.css'
 
@@ -53,8 +53,8 @@ export default function Entradas() {
 
   async function cargar() {
     try {
-      const datos = await api('/entradas?por_pagina=100')
-      setEntradas(datos.items.map((e) => ({
+      const datos = await cargarTodos('/entradas')
+      setEntradas(datos.map((e) => ({
         id: e.id_entrada,
         folio: e.folio || 'Sin folio',
         fecha: e.fecha_entrega,

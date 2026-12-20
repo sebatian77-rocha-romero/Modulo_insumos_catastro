@@ -10,7 +10,6 @@ export default function Login() {
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  // Si ya hay sesión, no tiene sentido ver el login: va al menú.
   if (usuario) {
     return <Navigate to="/" replace />
   }
@@ -26,8 +25,7 @@ export default function Login() {
     if (!correcto) {
       setError('Usuario o contraseña incorrectos')
     }
-    // Si fue correcto no hace falta más: al guardarse el usuario, este mismo
-    // componente devuelve <Navigate to="/" /> y cambia de pantalla.
+
   }
 
   return (
@@ -63,7 +61,7 @@ export default function Login() {
           {cargando ? 'Entrando...' : 'Entrar'}
         </button>
 
-        <p className={styles.ayuda}>Prueba: usuario demo · contraseña demo123 (temporal)</p>
+
       </form>
     </main>
   )

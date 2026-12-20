@@ -96,6 +96,17 @@
   width: 100%;
   padding: 8px;
   box-sizing: border-box;
+  border: 1px solid #5f7699;
+  border-radius: 6px;
+  background: #101f3a;
+  color: #f5f7fb;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.entrada:focus {
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.25);
 }
 
 .confirmacionTitulo_A {

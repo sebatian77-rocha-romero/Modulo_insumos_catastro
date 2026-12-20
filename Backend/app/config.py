@@ -16,6 +16,14 @@ class Settings(BaseSettings):
     secret_key: str
     jwt_algoritmo: str = "HS256"
     jwt_minutos:int = 60
+    admin_correo: str | None = None
+    admin_password: str | None = None
+    
+    minio_endpoint: str
+    minio_secure: bool = False
+    minio_access_key: str
+    minio_secret_key: str
+    minio_bucket: str
 
     model_config = SettingsConfigDict(env_file=RUTA_ENV, extra="ignore")
 

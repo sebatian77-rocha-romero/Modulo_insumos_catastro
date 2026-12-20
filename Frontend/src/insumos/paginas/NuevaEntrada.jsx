@@ -2,12 +2,15 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Encabezado from '../componentes/Encabezado'
 import { Btn_agregar, Btn_secundario, Campo, TarjetaResumen } from '../componentes/Elementos';
-import { Fondo_tabla } from '../componentes/Sections';
-import { api } from '../../api';
 import styles from '../componentes/Elementos.module.css'
+import FormularioProveedor from './Formularioproveedor';
+import { api, cargarTodos } from '../../api';
 
 const lista = (d) => (Array.isArray(d) ? d : d?.items ?? [])
 const nuevaLinea = () => ({ uid: Date.now() + Math.random(), id_insumo: '', cantidad: '', costo_unitario: '' })
+const MAX_BYTES = 10 * 1024 * 1024
+const EXTENSIONES = ['.xml', '.pdf', '.xlsx', '.png', '.jpg', '.jpeg']
+
 
 const FORM_INICIAL = {
   tipo_comprobante: 'Factura (CFDI)',
@@ -32,12 +35,15 @@ export default  function NuevaEntrada() {
   const [proveedores, setProveedores] = useState([])
   const [insumos, setInsumos] = useState([])
   const [error, setError] = useState('')
+  const [errorArchivo, setErrorArchivo] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [entradaCreada, setEntradaCreada] = useState(null)
+  const [nuevoProveedor, setNuevoProveedor] = useState(false)
 
   useEffect(() => {
     async function cargarListas() {
       try {
-        const [p, i] = await Promise.all([api('/proveedores'), api('/insumos?por_pagina=100')])
+        const [p, i] = await Promise.all([api('/proveedores'), cargarTodos('/insumos')])
         setProveedores(lista(p).filter((x) => x.activo !== false))
         setInsumos(lista(i).filter((x) => x.activo !== false))
       } catch (err) {
@@ -57,8 +63,45 @@ export default  function NuevaEntrada() {
   )
 
   function elegirArchivos(e) {
-    setArchivos([...e.target.files])   // OCR/XML: pendiente, por ahora solo guarda los nombres
+    const nuevos = [...e.target.files]
+    e.target.value = '' // permite volver a elegir el mismo archivo
+    if (!nuevos.length) return
+
+    for (const a of nuevos) {
+      const ext = a.name.slice(a.name.lastIndexOf('.')).toLowerCase()
+      if (!EXTENSIONES.includes(ext)) {
+        setErrorArchivo(`Tipo de archivo no permitido: ${a.name}`)
+        return
+      }
+      if (a.size === 0) {
+        setErrorArchivo(`${a.name} está vacío (0 bytes) y no se puede adjuntar`)
+        return
+      }
+      if (a.size > MAX_BYTES) {
+        setErrorArchivo(`${a.name} supera los 10 MB`)
+        return
+      }
+    }
+    setErrorArchivo('')
+    setError('')
+    setArchivos((previos) => [
+      ...previos,
+      ...nuevos.filter((n) => !previos.some((p) => p.name === n.name && p.size === n.size)),
+    ])
     setPaso('revisar')
+  }
+
+const quitarArchivo = (indice) => setArchivos(archivos.filter((_, i) => i !== indice))
+
+  async function proveedorCreado(creado) {
+    setNuevoProveedor(false)
+    try {
+      const d = await api('/proveedores')
+      setProveedores(lista(d).filter((x) => x.activo !== false))
+      setForm((f) => ({ ...f, id_proveedor: String(creado.id_proveedor) }))
+    } catch (err) {
+      setError(err.message)
+    }
   }
 
   async function guardar() {
@@ -89,7 +132,30 @@ export default  function NuevaEntrada() {
 
     setGuardando(true)
     try {
-      await api('/entradas', { method: 'POST', body: JSON.stringify(cuerpo) })
+      const entrada = entradaCreada ?? await api('/entradas', {
+        method: 'POST',
+        body: JSON.stringify(cuerpo),
+      })
+      if (!entradaCreada) setEntradaCreada(entrada)
+
+      const resultados = await Promise.allSettled(archivos.map((archivo) => {
+        const datos = new FormData()
+        datos.append('archivo', archivo)
+        datos.append('id_comprobante', String(entrada.id_comprobante))
+        return api('/archivos', { method: 'POST', body: datos })
+      }))
+      const fallidos = resultados.flatMap((resultado, indice) =>
+        resultado.status === 'rejected' ? [{ archivo: archivos[indice], error: resultado.reason }] : []
+      )
+      if (fallidos.length) {
+        setArchivos(fallidos.map(({ archivo }) => archivo))
+        setError(
+          `La entrada #${entrada.id_entrada} se guardó, pero no se pudieron subir ` +
+          `${fallidos.length} archivo(s): ${fallidos.map(({ archivo }) => archivo.name).join(', ')}. ` +
+          `Puedes reintentar la carga. ${fallidos[0].error.message}`
+        )
+        return
+      }
       navigate('/entradas')
     } catch (err) {
       setError(err.message)
@@ -109,13 +175,13 @@ export default  function NuevaEntrada() {
                 Puedes cargar un archivo o capturar los datos manualmente.
               </p>
             </div>
-            <div className={styles.cuadricula}>
+            <div className={`${styles.cuadricula} ${styles.cuadriculaAdjuntos}`}>
               <div className={styles.tarjeta}>
                 <Campo
                   etiqueta="Escanear comprobante (JPG, PNG o PDF)"
                   id="archivo-comprobante"
                   tipo="file"
-                  accept="image/*,.pdf"
+                  accept=".png,.jpg,.jpeg,.pdf"
                   multiple
                   onChange={elegirArchivos}
                 />
@@ -129,7 +195,18 @@ export default  function NuevaEntrada() {
                   onChange={elegirArchivos}
                 />
               </div>
+              <div className={styles.tarjeta}>
+                <Campo
+                  etiqueta="Subir Excel"
+                  id="archivo-excel"
+                  tipo="file"
+                  accept=".xlsx"
+                  onChange={elegirArchivos}
+                />
+              </div>
             </div>
+            {errorArchivo && <p className={styles.errorAdjunto} role="alert">{errorArchivo}</p>}
+            {error && <p className={`${styles.aviso} ${styles.avisoNuevaEntrada}`} role="alert">{error}</p>}
             <div className={styles.botones}>
               <Btn_agregar onClick={() => setPaso('revisar')}>Captura manual</Btn_agregar>
             </div>
@@ -147,10 +224,34 @@ export default  function NuevaEntrada() {
 
         <div className={styles.panel}>
           {archivos.length > 0 && (
-            <div className={styles.aviso}>
-              Archivos seleccionados: {archivos.map((a) => a.name).join(', ')}
+            <div className={styles.listaAdjuntos}>
+              {archivos.map((a, i) => (
+                <div className={styles.archivoAdjunto} key={`${a.name}-${i}`}>
+                  <span className={styles.nombreAdjunto}>
+                    {a.name} <small>({(a.size / 1024).toFixed(0)} KB)</small>
+                  </span>
+                  {!entradaCreada && (
+                    <Btn_secundario tipo="secundario" onClick={() => quitarArchivo(i)}>
+                      Quitar
+                    </Btn_secundario>
+                  )}
+                </div>
+              ))}
             </div>
           )}
+          {!entradaCreada && (
+            <div className={styles.campoAdjuntoExtra}>
+              <Campo
+                etiqueta="Agregar más archivos"
+                id="mas-archivos"
+                tipo="file"
+                multiple
+                accept=".xml,.pdf,.xlsx,.png,.jpg,.jpeg"
+                onChange={elegirArchivos}
+              />
+            </div>
+          )}
+          {errorArchivo && <p className={styles.errorAdjunto} role="alert">{errorArchivo}</p>}
 
           <section className={styles.panel}>
             <h2 className={styles.tituloPanel}>Datos del comprobante</h2>
@@ -166,6 +267,11 @@ export default  function NuevaEntrada() {
                   ...proveedores.map((p) => ({ valor: p.id_proveedor, texto: p.nombre_comercial })),
                 ]}
               />
+              <div style={{ alignSelf: 'end' }}>
+                <Btn_secundario tipo="secundario" onClick={() => setNuevoProveedor(true)}>
+                  + Nuevo proveedor
+                </Btn_secundario>
+              </div>
               <Campo
                 etiqueta="Tipo de comprobante"
                 id="tipo-comprobante"
@@ -310,18 +416,23 @@ export default  function NuevaEntrada() {
             </div>
           </div>
 
-          {error && <p className={styles.aviso} role="alert">{error}</p>}
+          {error && <p className={`${styles.aviso} ${styles.avisoNuevaEntrada}`} role="alert">{error}</p>}
 
           <div className={styles.botones}>
             <Btn_secundario tipo="secundario" onClick={() => navigate('/entradas')}>
               Cancelar
             </Btn_secundario>
             <Btn_agregar disabled={guardando} onClick={guardar}>
-              {guardando ? 'Guardando...' : 'Guardar entrada'}
+              {guardando ? 'Guardando...' : entradaCreada ? 'Reintentar archivos' : 'Guardar entrada'}
             </Btn_agregar>
           </div>
         </div>
-
+      {nuevoProveedor && (
+        <FormularioProveedor
+          onGuardado={proveedorCreado}
+          onCancelar={() => setNuevoProveedor(false)}
+        />
+      )}
     </>
   )
 }

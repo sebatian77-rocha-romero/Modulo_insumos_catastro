@@ -14,5 +14,5 @@ class Usuario(Base):
     s_apellido: Mapped[str | None] = mapped_column(String(100))
     fecha_creacion: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     correo: Mapped[str] = mapped_column(String(100), unique=True)
-    contrasena: Mapped[str] = mapped_column(String(255), )
+    contrasena: Mapped[str] = mapped_column(String(255))
     activo: Mapped[bool] = mapped_column(default=True)

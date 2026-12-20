@@ -50,6 +50,7 @@ class Linea_Detalle(BaseModel):
 
 class Salida_Detalle_Entrada(BaseModel):
     id_entrada: int
+    id_comprobante: int
     tipo_comprobante: str
     folio: str | None
     uuid_cfdi: str | None

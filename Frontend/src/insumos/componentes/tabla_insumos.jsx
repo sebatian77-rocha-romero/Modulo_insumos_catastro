@@ -9,12 +9,12 @@ import Cargando from './Cargando'
 //   { titulo: 'Activo', render: (fila) => (fila.activo ? 'Sí' : 'No') },
 // ]
 // <TablaDatos columnas={columnas} items={entradas} cargando={cargando} vacio="No hay entradas" />
-export function TablaDatos({ columnas = [], items = [], cargando = false, vacio = 'No hay registros', claveCampo = 'id' }) {
+export function TablaDatos({ columnas = [], items = [], cargando = false, vacio = 'No hay registros', claveCampo = 'id', className = '' }) {
   if (cargando) return <Cargando />
   if (!items || items.length === 0) return <p className={styles.mensaje}>{vacio}</p>
 
   return (
-    <div className={styles.tabla}>
+    <div className={`${styles.tabla} ${className}`}>
       <table className={styles.table_c}>
         <thead className={styles.cabecera}>
           <tr className={styles.fila_cabecera}>

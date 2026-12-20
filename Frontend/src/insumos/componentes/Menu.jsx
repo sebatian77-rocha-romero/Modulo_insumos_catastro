@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useRuta } from '../RutaBase'
+import { useAuth } from '../../auth/AuthContext'  
+import { puedeVer } from '../../auth/acceso'    
 import Icono from './Icono'
 import styles from './Menu.module.css'
 
@@ -18,22 +20,24 @@ const opciones = [
   { destino: 'bitacora', texto: 'Bitácora', icono: 'bitacora' },
 ]
 
-export default function MenuLateral() {
-  const [abierto, setAbierto] = useState(false)
+export default function MenuLateral({ abierto, onCambiarAbierto }) {
   const contenedorRef = useRef(null)
   const ruta = useRuta()
-  const cerrar = () => setAbierto(false)
+  const { usuario } = useAuth()                                   
+
+  //solo las pantallas permitidas para el rol
+  const visibles = opciones.filter((o) => puedeVer(usuario?.rol, o.destino || 'inicio'))
 
   useEffect(() => {
     const cerrarAlPulsarFuera = (evento) => {
       if (contenedorRef.current && !contenedorRef.current.contains(evento.target)) {
-        setAbierto(false)
+        onCambiarAbierto(false)
       }
     }
 
     document.addEventListener('pointerdown', cerrarAlPulsarFuera)
     return () => document.removeEventListener('pointerdown', cerrarAlPulsarFuera)
-  }, [])
+  }, [onCambiarAbierto])
 
   return (
     <div className={styles.contenedor} ref={contenedorRef}>
@@ -42,18 +46,17 @@ export default function MenuLateral() {
         className={`${styles.boton} ${abierto ? styles.botonAbierto : ''}`}
         aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'}
         aria-expanded={abierto}
-        onClick={() => setAbierto(!abierto)}
+        onClick={() => onCambiarAbierto(!abierto)}
       >
         <Icono nombre="menu" size={24} />
       </button>
 
       <nav className={`${styles.lista} ${abierto ? styles.abierta : ''}`}>
-        {opciones.map(({ destino, texto, icono, end }) => (
+        {visibles.map(({ destino, texto, icono, end }) => (          //visibles en vez de opciones
           <NavLink
             key={destino}
             to={ruta(destino)}
             end={end}
-            onClick={cerrar}
             className={({ isActive }) => `${styles.enlace} ${isActive ? styles.activo : ''}`}
           >
             <Icono nombre={icono} size={18} />

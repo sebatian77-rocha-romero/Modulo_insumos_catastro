@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api'
 import { useAuth } from '../../auth/AuthContext'
-import { Btn_agregar, Btn_secundario } from '../componentes/Elementos'
-import styles from '../componentes/Sections.module.css'
+import { Btn_agregar, Btn_secundario, Estado } from '../componentes/Elementos'
+import { TablaDatos } from '../componentes/tabla_insumos'
+import Encabezado from '../componentes/Encabezado'
+import styles from '../componentes/Elementos.module.css'
+import modalStyles from '../componentes/Sections.module.css'
+import Adjuntos from './Adjuntos'
 
 export default function DetalleEntrada() {
   const { id } = useParams()        // el :id de la URL
@@ -39,7 +43,7 @@ export default function DetalleEntrada() {
     setErrorAccion('')
     try {
       await api(`/entradas/${id}/cancelar`, { method: 'POST' })
-      navigate('/entradas')           // ya no existe: vuelve a la lista (usa tu ruta real)
+      navigate('/entradas')           // ya no existe: vuelve a la lista
     } catch (err) {
       setErrorAccion(err.message)
     }
@@ -55,61 +59,117 @@ export default function DetalleEntrada() {
   if (error) return <p role="alert">{error}</p>
   if (!entrada) return <p>Cargando...</p>
 
+  const columnas = [
+    { titulo: 'Insumo', campo: 'nombre' },
+    { titulo: 'Cantidad', campo: 'cantidad' },
+    {
+      titulo: 'Costo unitario',
+      render: (linea) => Number(linea.costo_unitario).toLocaleString('es-MX', {
+        style: 'currency',
+        currency: 'MXN',
+      }),
+    },
+    {
+      titulo: 'Subtotal',
+      render: (linea) => Number(linea.subtotal).toLocaleString('es-MX', {
+        style: 'currency',
+        currency: 'MXN',
+      }),
+    },
+  ]
+  const total = Number(entrada.monto_total).toLocaleString('es-MX', {
+    style: 'currency',
+    currency: 'MXN',
+  })
+
   return (
-    <section>
-      <button onClick={() => navigate(-1)}>← Volver</button>
-      <h1>Entrada #{entrada.id_entrada}</h1>
+    <>
+      <Encabezado titulo={`Entrada #${entrada.id_entrada}`} icono="entradas" />
+      <section className={styles.panel}>
+        <div className={styles.cabeceraDetalle}>
+          <div>
+            <h2 className={styles.tituloPanel}>{entrada.proveedor}</h2>
+            <p className={styles.textoSuave}>Proveedor de la recepción</p>
+          </div>
+          <Estado tipo={entrada.validacion ? 'exito' : 'aviso'}>
+            {entrada.validacion ? 'Validada' : 'Pendiente'}
+          </Estado>
+        </div>
 
-      <p>Proveedor: {entrada.proveedor}</p>
-      <p>Comprobante: {entrada.folio || 'Sin folio'} ({entrada.tipo_comprobante})</p>
-      <p>Fecha de emisión: {entrada.fecha_emision}</p>
-      <p>Fecha de entrega: {entrada.fecha_entrega}</p>
-      <p>Registró: {entrada.registro}</p>
-      <p>Estado: {entrada.validacion ? 'Validada' : 'Pendiente'}</p>
-      {!entrada.validacion && puedeActuar && (
-        <>
-          <Btn_agregar onClick={() => setConfirmacion('validar')}>Validar</Btn_agregar>
-          <Btn_secundario onClick={() => setConfirmacion('cancelar')}>Cancelar entrada</Btn_secundario>
-        </>
-      )}
-      {errorAccion && <p role="alert">{errorAccion}</p>}
-      <p>Total: {Number(entrada.monto_total).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })}</p>
+        <div className={styles.detalleEntradaGrid}>
+          <div className={styles.datoEntrada}>
+            <span>Comprobante</span>
+            <strong>{entrada.folio || 'Sin folio'}</strong>
+            <small>{entrada.tipo_comprobante}</small>
+          </div>
+          <div className={styles.datoEntrada}>
+            <span>Fecha de emisión</span>
+            <strong>{entrada.fecha_emision}</strong>
+          </div>
+          <div className={styles.datoEntrada}>
+            <span>Fecha de entrega</span>
+            <strong>{entrada.fecha_entrega}</strong>
+          </div>
+          <div className={styles.datoEntrada}>
+            <span>Registró</span>
+            <strong>{entrada.registro}</strong>
+          </div>
+        </div>
 
-      <h2>Insumos</h2>
-      <table>
-        <thead>
-          <tr><th>Insumo</th><th>Cantidad</th><th>Costo unitario</th><th>Subtotal</th></tr>
-        </thead>
-        <tbody>
-          {entrada.lineas.map((l) => (
-            <tr key={l.id_insumo}>
-              <td>{l.nombre}</td>
-              <td>{l.cantidad}</td>
-              <td>{Number(l.costo_unitario).toLocaleString('es-MX')}</td>
-              <td>{Number(l.subtotal).toLocaleString('es-MX')}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        {errorAccion && <p role="alert" className={styles.errorDetalle}>{errorAccion}</p>}
+
+        <div className={styles.seccionInsumos}>
+          <div className={styles.cabeceraDetalle}>
+            <div>
+              <h2 className={styles.tituloPanel}>Insumos recibidos</h2>
+              <p className={styles.textoSuave}>
+                {entrada.lineas.length} {entrada.lineas.length === 1 ? 'producto incluido' : 'productos incluidos'}
+              </p>
+            </div>
+            <div className={styles.totalEntrada}>
+              <span>Total de entrada</span>
+              <strong>{total}</strong>
+            </div>
+          </div>
+
+          <TablaDatos
+            columnas={columnas}
+            items={entrada.lineas.map((linea) => ({ ...linea, id: linea.id_insumo }))}
+            claveCampo="id"
+            vacio="Esta entrada no tiene insumos."
+          />
+        </div>
+        <Adjuntos idComprobante={entrada.id_comprobante} puedeSubir={puedeActuar} />
+
+        <div className={styles.botones}>
+          <Btn_secundario tipo="secundario" onClick={() => navigate('/entradas')}>Volver</Btn_secundario>
+          {!entrada.validacion && puedeActuar && (
+            <>
+              <Btn_agregar onClick={() => setConfirmacion('validar')}>Validar entrada</Btn_agregar>
+              <Btn_secundario onClick={() => setConfirmacion('cancelar')}>Cancelar entrada</Btn_secundario>
+            </>
+          )}
+        </div>
+      </section>
       {confirmacion && (
-        <div className={styles.fondo} onClick={() => setConfirmacion(null)}>
+        <div className={modalStyles.fondo} onClick={() => setConfirmacion(null)}>
           <div
-            className={styles.caja}
+            className={modalStyles.caja}
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="confirmacion-titulo"
             aria-describedby="confirmacion-mensaje"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="confirmacion-titulo" className={styles.confirmacionTitulo}>
+            <h2 id="confirmacion-titulo" className={modalStyles.confirmacionTitulo_A}>
               {confirmacion === 'validar' ? 'Validar entrada' : 'Cancelar entrada'}
             </h2>
-            <p id="confirmacion-mensaje" className={styles.confirmacionMensaje}>
+            <p id="confirmacion-mensaje" className={modalStyles.confirmacionMensaje}>
               {confirmacion === 'validar'
                 ? '¿Validar esta entrada? Esto suma las existencias al inventario.'
                 : '¿Cancelar esta entrada pendiente? Se eliminará junto con su comprobante.'}
             </p>
-            <div className={styles.confirmacionAcciones}>
+            <div className={modalStyles.confirmacionAcciones}>
               <Btn_secundario tipo="secundario" onClick={() => setConfirmacion(null)}>
                 Volver
               </Btn_secundario>
@@ -122,6 +182,6 @@ export default function DetalleEntrada() {
           </div>
         </div>
       )}
-    </section>
+    </>
   )
 }

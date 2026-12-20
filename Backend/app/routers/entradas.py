@@ -14,6 +14,8 @@ from app.models.detalle_entrada import DetalleEntrada
 from app.models.entrada import Entrada
 from app.models.movimientos import Movimiento
 from app.models.bitacora import Bitacora
+from app.models.archivo import Archivo
+from app.almacenamiento import borrar_obj
 
 router = APIRouter(prefix="/entradas", tags=["entradas"], dependencies=[Depends(usuario_actual)])
 
@@ -33,7 +35,7 @@ def validar_datos_entradas(datos: Crear_Entrada , db: Session):
             raise HTTPException(status_code=400, detail=f"el insumo {linea.id_insumo} no existe o esta inactivo")
 
 @router.post("", status_code=201, dependencies=[Depends(require_roles("administrador", "administrativo"))])
-def crear(datos:Crear_Entrada, usuario: Usuario = Depends(usuario_actual), db: Session = Depends(get_db)):
+def crear(datos:Crear_Entrada, request: Request, usuario: Usuario = Depends(usuario_actual), db: Session = Depends(get_db)):
     validar_datos_entradas(datos, db)
     comprobante = Comprobante(
         **datos.model_dump(include={
@@ -62,12 +64,24 @@ def crear(datos:Crear_Entrada, usuario: Usuario = Depends(usuario_actual), db: S
             cantidad=linea.cantidad,
             costo_unitario=linea.costo_unitario,
         ))
+    db.add(Bitacora(
+        id_usuario=usuario.id_usuario,
+        accion="crear_entrada",
+        tabla_afectada="entradas",
+        id_registro_afectado=entrada.id_entrada,
+        valor_nuevo={"folio": comprobante.folio, "lineas": len(datos.lineas)},
+        ip_origen=request.client.host,
+    ))
     try:
         db.commit()
     except IntegrityError:
         db.rollback()
         raise HTTPException(status_code = 409, detail = "el comprobante ya existe")
-    return {"id_entrada": entrada.id_entrada, "validacion": entrada.validacion}
+    return {
+        "id_entrada": entrada.id_entrada,
+        "id_comprobante": comprobante.id_comprobante,
+        "validacion": entrada.validacion,
+    }
 
 
 @router.get("", response_model=Pagina_Entrada)
@@ -128,6 +142,7 @@ def detalle(id_entrada: int, db: Session = Depends(get_db)):
     consulta = (
         select(
             Entrada.id_entrada,
+            Entrada.id_comprobante,
             Comprobante.folio,
             Comprobante.tipo_comprobante,
             Comprobante.uuid_cfdi,
@@ -220,10 +235,17 @@ def cancelar(id_entrada: int, request: Request, usuario: Usuario = Depends(usuar
     if not entrada:
         raise HTTPException(status_code=404, detail="entrada no encontrada")
     if entrada.validacion:
-        raise HTTPException(status_code=409, detail="no se peude cancelar una entrada ya validada")
+        raise HTTPException(status_code=409, detail="no se puede cancelar una entrada ya validada")
 
     id_comprobante = entrada.id_comprobante
 
+    # rutas de MinIO, guardadas antes de borrar las filas
+    rutas = db.scalars(
+        select(Archivo.ruta_minio).where(Archivo.id_comprobante == id_comprobante)
+    ).all()
+
+    # primero los hijos, al final el comprobante
+    db.execute(delete(Archivo).where(Archivo.id_comprobante == id_comprobante))
     db.execute(delete(DetalleEntrada).where(DetalleEntrada.id_entrada == id_entrada))
     db.execute(delete(Entrada).where(Entrada.id_entrada == id_entrada))
     db.execute(delete(Comprobante).where(Comprobante.id_comprobante == id_comprobante))
@@ -232,11 +254,19 @@ def cancelar(id_entrada: int, request: Request, usuario: Usuario = Depends(usuar
         id_usuario = usuario.id_usuario,
         accion = "cancelar_entrada",
         tabla_afectada = "entradas",
-        id_registro_afectado = entrada.id_entrada,
+        id_registro_afectado = id_entrada,
         valor_anterior = "pendiente",
         valor_nuevo = "eliminada",
         ip_origen = request.client.host,
     ))
 
     db.commit()
+
+    # solo después del commit: si la base falla, los archivos siguen intactos
+    for ruta in rutas:
+        try:
+            borrar_obj(ruta)
+        except Exception:
+            pass
+
     return {"id_entrada": id_entrada, "cancelar": True}

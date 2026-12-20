@@ -28,6 +28,36 @@ export const tipoPorEstado = {
   inactivo: 'neutro',
 }
 
+export function cambiarTema(claro) {
+  const tema = claro ? 'claro' : 'oscuro'
+  localStorage.setItem('tema-modulo-insumos', tema)
+  window.dispatchEvent(new CustomEvent('tema-modulo-insumos', { detail: tema }))
+}
+
+export function TemaSwitch() {
+  const [claro, setClaro] = useState(() => localStorage.getItem('tema-modulo-insumos') === 'claro')
+
+  function alternarTema(evento) {
+    const nuevoTemaClaro = evento.target.checked
+    setClaro(nuevoTemaClaro)
+    cambiarTema(nuevoTemaClaro)
+  }
+
+  return (
+    <label className={styles.switchTema} title={claro ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro'}>
+      <input
+        className={styles.switchCheck}
+        type="checkbox"
+        role="switch"
+        checked={claro}
+        onChange={alternarTema}
+        aria-label={claro ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro'}
+      />
+      <span className={styles.switchControl} aria-hidden="true" />
+    </label>
+  )
+}
+
 export function Btn_agregar({ tipo = 'primario', children, ...resto }) {
   return (
     <button type="button" className={`${styles.boton_agr} ${styles['boton_' + tipo]}`} {...resto}>
@@ -122,24 +152,53 @@ export function TarjetaResumen({ numero, texto }) {
 }
 
 /* ------------------------------------------------------------------
-   GraficaBarras: gráfica simple sin librerías (Reportes)
+   GraficaBarras: gráfica de pastel simple sin librerías (Reportes)
    <GraficaBarras titulo="Salidas por mes" datos={[{ etiqueta: 'Jun', valor: 38 }]} />
 ------------------------------------------------------------------- */
-export function GraficaBarras({ datos = [], alto = 260, titulo = 'Gráfica de barras' }) {
-  const max = Math.max(1, ...datos.map((d) => d.valor))
-  const descripcion = `${titulo}: ` + datos.map((d) => `${d.etiqueta} ${d.valor}`).join(', ')
+export function GraficaBarras({ datos = [], alto = 260, titulo = 'Gráfica de pastel' }) {
+  const colores = ['#3b9bf0', '#55c7a3', '#f7b955', '#a78bfa', '#ef6b73', '#63b3ed', '#e879f9', '#94a3b8']
+  const datosValidos = datos
+    .map((dato) => ({ ...dato, valor: Math.max(0, Number(dato.valor) || 0) }))
+    .filter((dato) => dato.valor > 0)
+  const total = datosValidos.reduce((suma, dato) => suma + dato.valor, 0)
+  const descripcion = `${titulo}: ` + datosValidos
+    .map((dato) => `${dato.etiqueta} ${dato.valor}`)
+    .join(', ')
+
+  let acumulado = 0
+  const segmentos = datosValidos.map((dato, indice) => {
+    const inicio = total > 0 ? (acumulado / total) * 100 : 0
+    acumulado += dato.valor
+    const fin = total > 0 ? (acumulado / total) * 100 : 0
+    const color = dato.color || colores[indice % colores.length]
+    return `${color} ${inicio}% ${fin}%`
+  })
+  const fondo = segmentos.length > 0
+    ? `conic-gradient(${segmentos.join(', ')})`
+    : '#1a2b47'
 
   return (
-    <div role="img" aria-label={descripcion} className={styles.grafica} style={{ height: alto }}>
-      {datos.map((d) => (
-        <div key={d.etiqueta} className={styles.columna}>
-          <span className={styles.valorBarra}>{d.valor}</span>
-          <div className={styles.zonaBarra}>
-            <div className={styles.barraGrafica} style={{ height: `${(d.valor / max) * 100}%` }} />
+    <div role="img" aria-label={descripcion} className={styles.graficaPastel} style={{ height: alto }}>
+      {datosValidos.length > 0 ? (
+        <>
+          <div className={styles.pastel} style={{ background: fondo }} />
+          <div className={styles.leyendaPastel}>
+            {datosValidos.map((dato, indice) => {
+              const porcentaje = total > 0 ? Math.round((dato.valor / total) * 100) : 0
+              const color = dato.color || colores[indice % colores.length]
+              return (
+                <div key={`${dato.etiqueta}-${indice}`} className={styles.itemLeyenda}>
+                  <span className={styles.muestraLeyenda} style={{ background: color }} />
+                  <span className={styles.etiquetaLeyenda}>{dato.etiqueta}</span>
+                  <strong className={styles.valorLeyenda}>{dato.valor} ({porcentaje}%)</strong>
+                </div>
+              )
+            })}
           </div>
-          <span className={styles.etiquetaBarra}>{d.etiqueta}</span>
-        </div>
-      ))}
+        </>
+      ) : (
+        <p className={styles.pastelVacio}>No hay datos para mostrar.</p>
+      )}
     </div>
   )
 }

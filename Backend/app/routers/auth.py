@@ -7,7 +7,7 @@ from app.models.usuario import Usuario
 from app.models.rol import Rol
 from app.schemas.auth import LoginEntrada, TokenSalida
 from app.seguridad import verificar_contrasena, crear_token
-from app.dependencias import get_db, usuario_actual, require_roles
+from app.dependencias import get_db, usuario_actual
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

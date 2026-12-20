@@ -14,6 +14,69 @@
 .estado_neutro { background: #475a7a; }
 .estado_verde { background: #0f766e; }
 
+/* ---------- Switch de tema ---------- */
+.switchTema {
+  position: relative;
+  display: inline-flex;
+  width: 54px;
+  height: 30px;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.switchCheck {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.switchControl {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #26384d;
+  border-radius: 18px;
+  background: #26384d;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+.switchControl::before {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f5c451;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  content: '';
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+.switchControl::after {
+  position: absolute;
+  top: 3px;
+  right: 7px;
+  color: #d7e3f2;
+  font-size: 15px;
+  line-height: 20px;
+  content: '☾';
+}
+.switchCheck:checked + .switchControl {
+  border-color: #b7c8dc;
+  background: #dce8f5;
+}
+.switchCheck:checked + .switchControl::before {
+  transform: translateX(24px);
+  background: #405b7b;
+}
+.switchCheck:checked + .switchControl::after {
+  right: auto;
+  left: 7px;
+  color: #5c7290;
+  content: '☼';
+}
+.switchCheck:focus-visible + .switchControl {
+  outline: 2px solid #3b9bf0;
+  outline-offset: 3px;
+}
+
 /* ---------- BarraFiltros ---------- */
 .barra {
   display: flex;
@@ -86,48 +149,61 @@
   margin-top: 2px;
 }
 
-/* ---------- GraficaBarras ---------- */
-.grafica {
+/* ---------- GraficaBarras (gráfica de pastel) ---------- */
+.graficaPastel {
   display: flex;
-  align-items: stretch;
-  gap: 14px;
-  padding: 12px 8px 0;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 4vw, 48px);
+  padding: 18px 22px;
   background: #06122a;
   border-radius: 12px;
-  border-bottom: 1px solid #24406b;
+  border: 1px solid #24406b;
   box-sizing: border-box;
+  overflow: hidden;
 }
-.columna {
-  flex: 1 1 0;
+.pastel {
+  width: min(230px, 52%);
+  aspect-ratio: 1;
+  max-height: 230px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 4px solid #0d1c38;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.leyendaPastel {
   min-width: 0;
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  gap: 9px;
 }
-.valorBarra {
+.itemLeyenda {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
-  font-weight: 600;
   color: #cfe3ff;
 }
-.zonaBarra {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+.muestraLeyenda {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
 }
-.barraGrafica {
-  width: 100%;
-  max-width: 56px;
-  background: #3b9bf0;
-  border-radius: 6px 6px 0 0;
-}
-.etiquetaBarra {
-  font-size: 13px;
+.etiquetaLeyenda {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: #9db3d1;
-  padding-bottom: 8px;
+}
+.valorLeyenda {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pastelVacio {
+  color: #9db3d1;
 }
 
 /* ---------- Campo ---------- */
@@ -329,6 +405,82 @@ textarea.control {
   font-size: 14px;
   color: #9db3d1;
 }
+.detalleEntradaGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.datoEntrada {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px;
+  background: #09172d;
+  border: 1px solid #18345c;
+  border-radius: 12px;
+}
+.datoEntrada span,
+.totalEntrada span {
+  font-size: 12px;
+  color: #8fa9ca;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.datoEntrada strong {
+  overflow: hidden;
+  color: #e7f1ff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.datoEntrada small {
+  color: #9db3d1;
+}
+.seccionInsumos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.totalEntrada {
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 10px 14px;
+  background: #09243c;
+  border: 1px solid #1d4f6d;
+  border-radius: 12px;
+}
+.totalEntrada strong {
+  font-size: 20px;
+  color: #78d2b0;
+}
+.errorDetalle {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #7a3037;
+  border-radius: 10px;
+  background: #35151d;
+  color: #ffb3b8;
+}
+
+@media (max-width: 900px) {
+  .detalleEntradaGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .detalleEntradaGrid {
+    grid-template-columns: 1fr;
+  }
+  .totalEntrada {
+    width: 100%;
+    box-sizing: border-box;
+    align-items: flex-start;
+  }
+}
 
 /* ---------- Bloques internos ---------- */
 .filaCampos {
@@ -348,6 +500,26 @@ textarea.control {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 12px;
+}
+.cuadriculaAdjuntos {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.cuadriculaAdjuntos input[type='file'] {
+  padding-top: 10px;
+}
+.campoAdjuntoExtra input[type='file'] {
+  padding-top: 10px;
+}
+@media (max-width: 900px) {
+  .cuadriculaAdjuntos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .cuadriculaAdjuntos {
+    grid-template-columns: 1fr;
+  }
 }
 .lista {
   display: flex;
@@ -387,6 +559,54 @@ textarea.control {
   font-size: 14px;
   color: #cfe3ff;
 }
+.avisoNuevaEntrada {
+  justify-content: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.errorAdjunto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid #9b3544;
+  border-radius: 10px;
+  background: #30141b;
+  color: #ff9eaa;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.listaAdjuntos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.archivoAdjunto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid #24406b;
+  border-radius: 10px;
+  background: #09172d;
+  color: #dceaff;
+}
+.nombreAdjunto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nombreAdjunto small {
+  color: #9db3d1;
+  white-space: nowrap;
+}
 
 /* ---------- Solicitudes: pestañas ---------- */
 .pestanas {
@@ -404,6 +624,23 @@ textarea.control {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+.categoriaFila {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.categoriaFila .categoria {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+.categoriaFila > button:last-child {
+  height: 38px;
+  margin: 0;
+  padding: 0 10px;
+  font-size: 12px;
 }
 .categoria {
   width: 100%;
